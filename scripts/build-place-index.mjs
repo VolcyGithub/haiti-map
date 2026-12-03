@@ -84,8 +84,9 @@ try {
               (key === "name" || key.startsWith("name:")) &&
               typeof value === "string",
           )
-          .map(([, value]) => value)
-          .join(" ");
+          .map(([, value]) => value.trim())
+          .filter((value, at, all) => value && all.indexOf(value) === at)
+          .join(" | ");
         const zoom = ["country", "state"].includes(properties.class)
           ? 7
           : ["city", "town"].includes(properties.class)

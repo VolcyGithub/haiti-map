@@ -4,16 +4,34 @@
   "description": "Free, offline-capable vector map of Haiti (and the Dominican Republic) for MapLibre: tiles, style, fonts and local place search. No API key.",
   "type": "module",
   "license": "MIT",
-  "keywords": ["haiti", "ayiti", "map", "maplibre", "openstreetmap", "offline", "vector-tiles"],
-  "engines": { "node": ">=22.5" },
+  "keywords": [
+    "haiti",
+    "ayiti",
+    "map",
+    "maplibre",
+    "openstreetmap",
+    "offline",
+    "vector-tiles"
+  ],
+  "engines": {
+    "node": ">=22.5"
+  },
   "scripts": {
-    "build:style": "node scripts/build-map-style.mjs data/haiti.mbtiles dist/style.json",
-    "build:search": "node scripts/build-place-index.mjs data/haiti.mbtiles dist/search.sqlite",
-    "verify": "node scripts/verify-map.mjs data/haiti.mbtiles dist/style.json"
+    "build": "npm run build:pmtiles && npm run build:style && npm run build:glyphs && npm run build:search",
+    "build:pmtiles": "node scripts/mbtiles-to-pmtiles.mjs data/haiti.mbtiles dist/haiti.pmtiles",
+    "build:style": "node scripts/build-map-style.mjs data/haiti.mbtiles dist/style.json --base=http://localhost:8080/dist --pmtiles=haiti.pmtiles",
+    "build:glyphs": "node -e \"require('fs').cpSync('assets/glyphs','dist/glyphs',{recursive:true})\"",
+    "build:search": "node scripts/build-place-index.mjs data/haiti.mbtiles dist/search.sqlite && node scripts/build-search-json.mjs dist/search.sqlite dist/search.json",
+    "verify": "node scripts/verify-map.mjs data/haiti.mbtiles dist/style.json && node scripts/verify-pmtiles.mjs data/haiti.mbtiles dist/haiti.pmtiles",
+    "start": "node scripts/serve.mjs"
   },
   "devDependencies": {
     "@mapbox/vector-tile": "3.0.0",
     "@maplibre/maplibre-gl-style-spec": "^26.6.0",
     "pbf": "5.1.2"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.20.0",
+    "pmtiles": "^4.5.0"
   }
 }

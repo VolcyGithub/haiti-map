@@ -4,15 +4,19 @@ A free vector map of Haiti (and the Dominican Republic) that any web, desktop or
 
 It packages OpenStreetMap data as ready-to-use [MapLibre](https://maplibre.org/) tiles, a style with French labels, the label fonts, and a local place-search index. Local developers get a real alternative to Google Maps.
 
-> **Status:** early. The data and build tools work; the browser package and hosted tiles are not built yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status:** early. The map builds into one PMTiles file and a working demo page (search, French / Kreyòl / English labels). The npm package is not built yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What's here
 
 | Path | Contents |
 |---|---|
+| `scripts/mbtiles-to-pmtiles.mjs` | Converts the tiles into one `haiti.pmtiles` file that any static host can serve. |
 | `scripts/build-map-style.mjs` | Builds a MapLibre `style.json` from the tiles. |
 | `scripts/build-place-index.mjs` | Builds `search.sqlite`, an offline place/road name index that ignores accents. |
-| `scripts/verify-map.mjs` | Checks the style is valid and the tiles decode. |
+| `scripts/build-search-json.mjs` | Exports that index as `search.json` so a browser can search with no backend. |
+| `scripts/verify-map.mjs`, `scripts/verify-pmtiles.mjs` | Check the style is valid, and that every PMTiles tile matches the original. |
+| `scripts/serve.mjs` | Small local server with the range requests PMTiles needs. |
+| `demo/` | Demo page: map, offline search, coordinate search, language switch. |
 | `tools/planetiler/` | The converter profile that turns an OSM extract into tiles, and the pinned Planetiler version. |
 | `assets/glyphs/` | Label fonts (Noto Sans), served next to the tiles. |
 | `data/` | *(not in git)* `haiti.mbtiles` tiles, the source OSM extract and Natural Earth land. |
@@ -25,18 +29,55 @@ Requires Node 22.5 or later.
 
 ```powershell
 npm install
-npm run build:style
-npm run build:search
+```
+
+```powershell
+npm run build
+```
+
+```powershell
 npm run verify
 ```
 
-`build:style` writes `dist/style.json` pointing at `http://localhost:8080`. Pass another base URL to point at where you host the tiles:
-
 ```powershell
-node scripts/build-map-style.mjs data/haiti.mbtiles dist/style.json https://example.org/haiti-map
+npm start
 ```
 
-The style expects `{base}/tiles/{z}/{x}/{y}.pbf` and `{base}/glyphs/{fontstack}/{range}.pbf`.
+Then open http://localhost:8080/demo/. Everything loads from this machine; no internet is needed.
+
+`npm run build` writes to `dist/`:
+
+| File | Size | What |
+|---|---|---|
+| `haiti.pmtiles` | ~74 MB | All map tiles, zoom 0–14. The browser only downloads the parts on screen. |
+| `style.json` | 11 KB | MapLibre style. |
+| `glyphs/` | ~0.5 MB | Label fonts. |
+| `search.json` | 7.4 MB (1.7 MB gzipped) | 109,000 place, road and point-of-interest names. |
+| `search.sqlite` | 19 MB | Same index for servers and desktop apps (SQLite full-text search). |
+
+## Hosting
+
+Copy `dist/` to any static host that supports HTTP range requests (GitHub Pages, Cloudflare R2, S3, Netlify, nginx). Build the style for that address:
+
+```powershell
+node scripts/build-map-style.mjs data/haiti.mbtiles dist/style.json --base=https://example.org/haiti-map --pmtiles=haiti.pmtiles
+```
+
+Apps can also keep one `style.json` and swap the address at runtime: the style records the address it was built for in `metadata["haiti-map:base"]`, and the demo replaces it with its own location.
+
+Use it in a page with MapLibre and the PMTiles protocol:
+
+```js
+import * as maplibregl from "maplibre-gl";
+import { Protocol } from "pmtiles";
+
+maplibregl.addProtocol("pmtiles", new Protocol().tile);
+new maplibregl.Map({
+  container: "map",
+  style: "https://example.org/haiti-map/style.json",
+  bounds: [[-74.5, 17.95], [-71.6, 20.1]],
+});
+```
 
 ## Rebuilding the tiles from a new OSM extract
 

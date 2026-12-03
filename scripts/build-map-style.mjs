@@ -2,12 +2,26 @@ import { DatabaseSync } from "node:sqlite";
 import { writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 
-const archive = process.argv[2],
-  output = process.argv[3],
-  base = (process.argv[4] || "http://localhost:8080").replace(/\/$/, "");
+// Usage: node scripts/build-map-style.mjs archive.mbtiles style.json [--base=URL] [--pmtiles=FILE]
+//   --base     where the map files are hosted (default http://localhost:8080).
+//              Glyphs load from {base}/glyphs/..., tiles from {base}/tiles/{z}/{x}/{y}.pbf
+//   --pmtiles  name of a PMTiles file under --base; tiles then load from it via the
+//              pmtiles:// protocol instead of a tile server.
+const args = process.argv.slice(2);
+const flags = Object.fromEntries(
+  args
+    .filter((arg) => arg.startsWith("--"))
+    .map((arg) => {
+      const [key, ...value] = arg.slice(2).split("=");
+      return [key, value.join("=")];
+    }),
+);
+const [archive, output, positionalBase] = args.filter((arg) => !arg.startsWith("--"));
+const base = (flags.base || positionalBase || "http://localhost:8080").replace(/\/$/, "");
+const pmtiles = flags.pmtiles;
 if (!archive || !output)
   throw new Error(
-    "Usage: node scripts/build-map-style.mjs archive.mbtiles style.json [base-url]",
+    "Usage: node scripts/build-map-style.mjs archive.mbtiles style.json [--base=URL] [--pmtiles=FILE]",
   );
 const database = new DatabaseSync(path.resolve(archive), { readOnly: true });
 const metadata = Object.fromEntries(
@@ -65,6 +79,8 @@ const style = {
     "haiti-map:bounds": bounds,
     "haiti-map:dataset": path.basename(archive),
     "haiti-map:source-date": metadata["planetiler:osm:osmosisreplicationtime"],
+    // Apps can swap this prefix to host the files elsewhere without rebuilding.
+    "haiti-map:base": base,
     "haiti-map:coastline":
       "Natural Earth 1:10m land geometry; OSM roads and buildings",
   },
@@ -72,14 +88,20 @@ const style = {
   zoom: 7,
   glyphs: `${base}/glyphs/{fontstack}/{range}.pbf`,
   sources: {
-    offline: {
-      type: "vector",
-      tiles: [`${base}/tiles/{z}/{x}/{y}.pbf`],
-      bounds,
-      minzoom: minimum,
-      maxzoom: maximum,
-      attribution: metadata.attribution + " · Natural Earth (public domain)",
-    },
+    offline: pmtiles
+      ? {
+          type: "vector",
+          url: `pmtiles://${base}/${pmtiles}`,
+          attribution: metadata.attribution + " · Natural Earth (public domain)",
+        }
+      : {
+          type: "vector",
+          tiles: [`${base}/tiles/{z}/{x}/{y}.pbf`],
+          bounds,
+          minzoom: minimum,
+          maxzoom: maximum,
+          attribution: metadata.attribution + " · Natural Earth (public domain)",
+        },
   },
   light: {
     anchor: "viewport",

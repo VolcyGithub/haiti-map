@@ -1,11 +1,11 @@
 # Roadmap
 
-1. **PMTiles.** Convert `haiti.mbtiles` to a single `haiti.pmtiles` file so it can be hosted on any static host (GitHub Pages, Cloudflare R2, S3) with no tile server.
-2. **npm package.** `createHaitiMap(container, { lang })` built on MapLibre, bundling the style and fonts.
-3. **Search in the browser.** Ship the place index as compact JSON or SQLite-WASM so apps get search with no backend.
-4. **Languages.** `fr`, `ht` (Kreyòl, from OSM `name:ht`) and `en` label options.
+1. ✅ **PMTiles.** Convert `haiti.mbtiles` to a single `haiti.pmtiles` file so it can be hosted on any static host (GitHub Pages, Cloudflare R2, S3) with no tile server.
+2. **npm package.** `createHaitiMap(container, { lang, baseUrl })` built on MapLibre, bundling the style and fonts. The demo's language switch, search and base-URL swap are the code to move into it.
+3. ✅ **Search in the browser.** `search.json` (1.7 MB gzipped), searched in the page. Next: split it by area or use SQLite-WASM so phones download less.
+4. ✅ **Languages.** `fr`, `ht` (Kreyòl, from OSM `name:ht`) and `en`, switchable at runtime in the demo. Missing Kreyòl names fall back to French; add them in OSM.
 5. **Boundaries.** Departments, arrondissements and communes as an optional layer.
-6. **Demo page.** One HTML page showing the map, search and language switch.
+6. ✅ **Demo page.** One HTML page showing the map, search and language switch.
 7. **Two ways to use it.** Load from a CDN, or download an offline bundle.
 8. **Automatic rebuilds.** A monthly GitHub Action that downloads a fresh OSM extract and publishes new tiles.
 9. **Light theme.** The current style is dark; add a light one for public-facing apps.
