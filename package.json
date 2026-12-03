@@ -13,25 +13,52 @@
     "offline",
     "vector-tiles"
   ],
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./search": {
+      "types": "./src/index.d.ts",
+      "import": "./src/search.js"
+    },
+    "./style": {
+      "types": "./src/index.d.ts",
+      "import": "./src/style.js"
+    }
+  },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "files": [
+    "src",
+    "DATA-LICENSES.md",
+    "licenses"
+  ],
+  "sideEffects": false,
   "engines": {
     "node": ">=22.5"
   },
   "scripts": {
-    "build": "npm run build:pmtiles && npm run build:style && npm run build:glyphs && npm run build:search",
+    "build": "npm run build:pmtiles && npm run build:style && npm run build:glyphs && npm run build:search && npm run build:template",
     "build:pmtiles": "node scripts/mbtiles-to-pmtiles.mjs data/haiti.mbtiles dist/haiti.pmtiles",
     "build:style": "node scripts/build-map-style.mjs data/haiti.mbtiles dist/style.json --base=http://localhost:8080/dist --pmtiles=haiti.pmtiles",
     "build:glyphs": "node -e \"require('fs').cpSync('assets/glyphs','dist/glyphs',{recursive:true})\"",
     "build:search": "node scripts/build-place-index.mjs data/haiti.mbtiles dist/search.sqlite && node scripts/build-search-json.mjs dist/search.sqlite dist/search.json",
     "verify": "node scripts/verify-map.mjs data/haiti.mbtiles dist/style.json && node scripts/verify-pmtiles.mjs data/haiti.mbtiles dist/haiti.pmtiles",
-    "start": "node scripts/serve.mjs"
+    "start": "node scripts/serve.mjs",
+    "build:template": "node scripts/build-map-style.mjs data/haiti.mbtiles src/style-template.js --base={{base}} --pmtiles=haiti.pmtiles --module",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "peerDependencies": {
+    "maplibre-gl": "^6.0.0"
+  },
+  "dependencies": {
+    "pmtiles": "^4.5.0"
   },
   "devDependencies": {
     "@mapbox/vector-tile": "3.0.0",
     "@maplibre/maplibre-gl-style-spec": "^26.6.0",
-    "pbf": "5.1.2"
-  },
-  "dependencies": {
     "maplibre-gl": "^6.20.0",
-    "pmtiles": "^4.5.0"
+    "pbf": "5.1.2"
   }
 }

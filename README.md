@@ -4,7 +4,40 @@ A free vector map of Haiti (and the Dominican Republic) that any web, desktop or
 
 It packages OpenStreetMap data as ready-to-use [MapLibre](https://maplibre.org/) tiles, a style with French labels, the label fonts, and a local place-search index. Local developers get a real alternative to Google Maps.
 
-> **Status:** early. The map builds into one PMTiles file and a working demo page (search, French / Kreyòl / English labels). The npm package is not built yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status:** early (0.1.0, not yet published to npm). The package, the PMTiles map and the demo page work; there is no public tile host yet, so you host the map files yourself. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Use it
+
+```powershell
+npm install haiti-map maplibre-gl
+```
+
+```js
+import "maplibre-gl/dist/maplibre-gl.css";
+import { createHaitiMap } from "haiti-map";
+
+const haiti = createHaitiMap("map", {
+  baseUrl: "https://your-host.example/haiti-map", // where haiti.pmtiles, glyphs/ and search.json live
+  lang: "ht", // "fr" (default), "ht" or "en"
+});
+
+const [place] = await haiti.search("okap"); // offline, ignores accents; "18.54, -72.33" works too
+haiti.showPlace(place);                     // fly there and mark it
+haiti.setLanguage("fr");
+haiti.map;                                  // the MapLibre map, for everything else
+```
+
+Any other option (`center`, `zoom`, `hash`, `maxBounds`, ...) goes straight to MapLibre. The package is about 14 kB; it holds the code and the style, not the map data.
+
+| Export | What |
+|---|---|
+| `createHaitiMap(container, { baseUrl, lang, ...mapOptions })` | Map with `search`, `showPlace`, `clearPlace`, `setLanguage`, `loadSearch`, `remove`, `map`. |
+| `createStyle({ baseUrl, lang })` | Just the MapLibre style, for your own map setup. Call `registerPmtilesProtocol()` first. |
+| `createSearch({ baseUrl })` | Search without a map: works in Node, workers and servers (`haiti-map/search`). |
+| `searchIndex`, `prepareIndex`, `parseCoordinates`, `foldText` | The search building blocks. |
+| `HAITI_BOUNDS`, `LANGUAGES`, `labelExpression(lang)`, `setMapLanguage(map, lang)` | Helpers. |
+
+TypeScript types are included (`src/index.d.ts`).
 
 ## What's here
 
@@ -16,7 +49,9 @@ It packages OpenStreetMap data as ready-to-use [MapLibre](https://maplibre.org/)
 | `scripts/build-search-json.mjs` | Exports that index as `search.json` so a browser can search with no backend. |
 | `scripts/verify-map.mjs`, `scripts/verify-pmtiles.mjs` | Check the style is valid, and that every PMTiles tile matches the original. |
 | `scripts/serve.mjs` | Small local server with the range requests PMTiles needs. |
-| `demo/` | Demo page: map, offline search, coordinate search, language switch. |
+| `src/` | The npm package: `createHaitiMap`, style, offline search, types. |
+| `test/` | Unit tests (`npm test`). |
+| `demo/` | Demo page built on the package: map, offline search, coordinate search, language switch. |
 | `tools/planetiler/` | The converter profile that turns an OSM extract into tiles, and the pinned Planetiler version. |
 | `assets/glyphs/` | Label fonts (Noto Sans), served next to the tiles. |
 | `data/` | *(not in git)* `haiti.mbtiles` tiles, the source OSM extract and Natural Earth land. |
@@ -37,6 +72,10 @@ npm run build
 
 ```powershell
 npm run verify
+```
+
+```powershell
+npm test
 ```
 
 ```powershell
@@ -63,21 +102,7 @@ Copy `dist/` to any static host that supports HTTP range requests (GitHub Pages,
 node scripts/build-map-style.mjs data/haiti.mbtiles dist/style.json --base=https://example.org/haiti-map --pmtiles=haiti.pmtiles
 ```
 
-Apps can also keep one `style.json` and swap the address at runtime: the style records the address it was built for in `metadata["haiti-map:base"]`, and the demo replaces it with its own location.
-
-Use it in a page with MapLibre and the PMTiles protocol:
-
-```js
-import * as maplibregl from "maplibre-gl";
-import { Protocol } from "pmtiles";
-
-maplibregl.addProtocol("pmtiles", new Protocol().tile);
-new maplibregl.Map({
-  container: "map",
-  style: "https://example.org/haiti-map/style.json",
-  bounds: [[-74.5, 17.95], [-71.6, 20.1]],
-});
-```
+Then pass that address as `baseUrl` to `createHaitiMap`. The style inside the package is generated from the same tiles (`npm run build:template`), so rebuild and publish a new package version when the tile schema changes.
 
 ## Rebuilding the tiles from a new OSM extract
 

@@ -8,6 +8,7 @@
     <script type="importmap">
       {
         "imports": {
+          "haiti-map": "../src/index.js",
           "maplibre-gl": "../node_modules/maplibre-gl/dist/maplibre-gl.mjs",
           "pmtiles": "../node_modules/pmtiles/dist/esm/index.js",
           "fflate": "../node_modules/fflate/esm/browser.js"
@@ -69,114 +70,68 @@
     </div>
 
     <script type="module">
-      import * as maplibregl from "maplibre-gl";
-      import { Protocol } from "pmtiles";
+      // Everything below uses the haiti-map package API; this page only adds the search box UI.
+      import { NavigationControl, ScaleControl } from "maplibre-gl";
+      import { createHaitiMap } from "haiti-map";
 
-      // Everything (style, tiles, fonts, search) loads from ../dist next to this page.
-      const base = new URL("../dist", location.href).href;
-      const HAITI = [[-74.5, 17.95], [-71.6, 20.1]];
-
-      const protocol = new Protocol();
-      maplibregl.addProtocol("pmtiles", protocol.tile);
-
-      // The style was built for one host; point it at wherever this page is served from.
-      const style = await (await fetch(`${base}/style.json`)).json();
-      const builtFor = style.metadata["haiti-map:base"];
-      const rebased = JSON.parse(JSON.stringify(style).split(builtFor).join(base));
-
-      const map = new maplibregl.Map({
-        container: "map",
-        style: rebased,
-        bounds: HAITI,
-        maxBounds: [[-76.5, 16.5], [-66.5, 22.5]],
-        attributionControl: { compact: innerWidth < 640 },
-        hash: true,
-      });
-      map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
-      map.addControl(new maplibregl.ScaleControl(), "bottom-left");
-
-      // Language switch: every label layer reads the chosen language, then falls back.
-      const languageFields = {
-        fr: [["get", "name:fr"], ["get", "name:latin"], ["get", "name"]],
-        ht: [["get", "name:ht"], ["get", "name:fr"], ["get", "name:latin"], ["get", "name"]],
-        en: [["get", "name:en"], ["get", "name_en"], ["get", "name:latin"], ["get", "name"]],
-      };
       const lang = document.getElementById("lang");
-      function setLanguage(code) {
-        for (const layer of map.getStyle().layers) {
-          if (layer.type === "symbol" && layer.layout?.["text-field"])
-            map.setLayoutProperty(layer.id, "text-field", ["coalesce", ...languageFields[code]]);
-        }
-        document.documentElement.lang = code;
-        localStorage.setItem("haiti-map:lang", code);
-      }
       lang.value = localStorage.getItem("haiti-map:lang") || "fr";
-      lang.addEventListener("change", () => setLanguage(lang.value));
 
-      map.on("load", () => {
-        setLanguage(lang.value);
-        map.addSource("selected", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({
-          id: "selected",
-          type: "circle",
-          source: "selected",
-          paint: {
-            "circle-radius": 8,
-            "circle-color": "#f2b544",
-            "circle-stroke-color": "#1c262b",
-            "circle-stroke-width": 3,
-          },
-        });
+      const haiti = createHaitiMap("map", {
+        baseUrl: "../dist", // where haiti.pmtiles, glyphs/ and search.json are hosted
+        lang: lang.value,
+        hash: true,
+        attributionControl: { compact: innerWidth < 640 },
+      });
+      haiti.map.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
+      haiti.map.addControl(new ScaleControl(), "bottom-left");
+
+      lang.addEventListener("change", () => {
+        haiti.setLanguage(lang.value);
+        document.documentElement.lang = lang.value;
+        localStorage.setItem("haiti-map:lang", lang.value);
       });
 
-      // ---- Offline search (no server: one JSON file, searched in the page) ----
+      // ---- Search box ----
       const input = document.getElementById("search");
       const list = document.getElementById("results");
       const status = document.getElementById("status");
-      let index = null;
-      let loading = null;
       let shown = [];
       let active = -1;
+      let latest = 0;
 
-      const fold = (text) =>
-        text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-
-      function loadIndex() {
-        loading ??= (async () => {
-          status.textContent = "Loading place index…";
-          const data = await (await fetch(`${base}/search.json`)).json();
-          const at = Object.fromEntries(data.fields.map((field, i) => [field, i]));
-          index = data.rows.map((row) => ({
-            name: row[at.name],
-            kind: row[at.kind],
-            lon: row[at.lon],
-            lat: row[at.lat],
-            zoom: row[at.zoom],
-            folded: fold(row[at.name]),
-            words: ` ${fold(`${row[at.name]} ${row[at.alt].replaceAll("|", " ")}`)}`,
-          }));
+      let indexRequested = false;
+      input.addEventListener("focus", async () => {
+        if (indexRequested) return;
+        indexRequested = true;
+        status.textContent = "Loading place index…";
+        try {
+          await haiti.loadSearch();
           status.textContent = "";
-        })();
-        return loading;
-      }
-
-      function search(query) {
-        const folded = fold(query);
-        if (!folded) return [];
-        const tokens = folded.split(" ");
-        const center = map.getCenter();
-        const results = [];
-        for (const place of index) {
-          if (!tokens.every((token) => place.words.includes(` ${token}`))) continue;
-          const rank = place.folded === folded ? 0 : place.folded.startsWith(folded) ? 1 : 2;
-          const distance = Math.hypot(place.lon - center.lng, place.lat - center.lat);
-          results.push({ place, score: rank * 100 + place.zoom + distance });
+        } catch (error) {
+          indexRequested = false; // try again on the next focus
+          status.textContent = error.message;
         }
-        results.sort((a, b) => a.score - b.score);
-        return results.slice(0, 10).map((result) => result.place);
-      }
+      });
 
-      const coordinates = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
+      input.addEventListener("input", async () => {
+        const request = ++latest;
+        try {
+          const places = await haiti.search(input.value);
+          if (request !== latest) return; // a newer keystroke already answered
+          render(places);
+          status.textContent = input.value.trim() && !places.length ? "No match in the offline index." : "";
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      });
+
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown") { event.preventDefault(); highlight(active + 1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); highlight(active - 1); }
+        else if (event.key === "Enter" && shown[active]) choose(shown[active]);
+        else if (event.key === "Escape") render([]);
+      });
 
       function render(places) {
         shown = places;
@@ -198,6 +153,8 @@
             return item;
           }),
         );
+        if (active >= 0) input.setAttribute("aria-activedescendant", "result-0");
+        else input.removeAttribute("aria-activedescendant");
       }
 
       function highlight(next) {
@@ -209,41 +166,14 @@
       }
 
       function choose(place) {
-        map.getSource("selected")?.setData({
-          type: "Feature",
-          geometry: { type: "Point", coordinates: [place.lon, place.lat] },
-          properties: {},
-        });
-        map.flyTo({ center: [place.lon, place.lat], zoom: Math.max(place.zoom, 12) });
+        haiti.showPlace(place);
         input.value = place.name;
+        latest++;
         render([]);
         status.textContent = "";
       }
 
-      input.addEventListener("focus", loadIndex, { once: true });
-      input.addEventListener("input", async () => {
-        const match = input.value.match(coordinates);
-        if (match) {
-          const lat = Number(match[1]);
-          const lon = Number(match[2]);
-          if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
-            render([{ name: `${lat}, ${lon}`, kind: "Coordinates", lat, lon, zoom: 15 }]);
-            return;
-          }
-        }
-        await loadIndex();
-        const places = search(input.value);
-        render(places);
-        status.textContent = input.value.trim() && !places.length ? "No match in the offline index." : "";
-      });
-      input.addEventListener("keydown", (event) => {
-        if (event.key === "ArrowDown") { event.preventDefault(); highlight(active + 1); }
-        else if (event.key === "ArrowUp") { event.preventDefault(); highlight(active - 1); }
-        else if (event.key === "Enter" && shown[active]) choose(shown[active]);
-        else if (event.key === "Escape") render([]);
-      });
-
-      window.haitiMap = map; // handy for experimenting in the console
+      window.haiti = haiti; // handy for experimenting in the console
     </script>
   </body>
 </html>
