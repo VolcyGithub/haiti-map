@@ -1,8 +1,8 @@
 # haiti-map
 
-A free vector map of Haiti (and the Dominican Republic) that any web, desktop or mobile app can use: **no API key, no billing account, and it works offline.**
+A free vector map of Haiti that any web, desktop or mobile app can use: **no API key, no billing account, and it works offline.**
 
-It packages OpenStreetMap data as ready-to-use [MapLibre](https://maplibre.org/) tiles, a style with French labels, the label fonts, and a local place-search index. Local developers get a real alternative to Google Maps.
+OpenStreetMap data packaged for [MapLibre](https://maplibre.org/), with light, dark and gray themes you can recolor, departments / arrondissements / communes you can fill, click and highlight, labels in French, Kreyòl or English, and offline place search. Local developers get a real alternative to Google Maps.
 
 > **Status:** early (0.1.0, not yet published to npm). **Live demo: https://volcygithub.github.io/haiti-map/** — the same address hosts the map files for free, so apps need no setup. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -16,44 +16,127 @@ npm install haiti-map maplibre-gl
 import "maplibre-gl/dist/maplibre-gl.css";
 import { createHaitiMap } from "haiti-map";
 
-const haiti = createHaitiMap("map", { lang: "ht" }); // "fr" (default), "ht" or "en"
-
-const [place] = await haiti.search("okap"); // offline, ignores accents; "18.54, -72.33" works too
-haiti.showPlace(place);                     // fly there and mark it
-haiti.setLanguage("fr");
-haiti.map;                                  // the MapLibre map, for everything else
+const haiti = createHaitiMap("map"); // that's all: light theme, French labels
 ```
 
-The map files load from the free public copy on GitHub Pages. To host your own copy (more traffic, or fully offline), pass `baseUrl`; see [docs/HOSTING.md](docs/HOSTING.md). Any other option (`center`, `zoom`, `hash`, `maxBounds`, ...) goes straight to MapLibre. The package is about 14 kB; it holds the code and the style, not the map data.
+You get **only the map**. The search box, buttons and panels in the demo are not added to your page unless you ask (`searchControl: true`, below).
+
+### Themes and your own colors
+
+```js
+createHaitiMap("map", { theme: "dark" });   // "light" (default) | "dark" | "gray"
+
+// Match your app's palette: override any color token, or a whole group at once.
+createHaitiMap("map", {
+  theme: "light",
+  colors: { water: "#1d3557", land: "#f1faee", roads: "#e63946", labels: "#1d3557" },
+});
+
+haiti.setTheme("gray");                      // switch live; your own layers stay
+haiti.setColors({ accent: "#ff6600" });
+```
+
+`gray` is a quiet, nearly colorless map for apps that draw their own data on top. Shorthands: `roads`, `labels`, `boundaries`, `pois`, `landcover`. All tokens: `THEMES.light` (water, land, wood, park, building, roadMotorway … roadMinor, boundaryDepartment, label, areaFill, highlight, accent, poiHealth, poiEducation, …).
+
+### Choose what is shown
+
+```js
+createHaitiMap("map", { show: "minimal" });      // "full" (default) | "minimal" | "boundaries"
+
+createHaitiMap("map", {
+  show: {
+    preset: "minimal",                // start from a preset, then adjust
+    roads: true,
+    buildings: "3d",                  // true / "2d", "3d" or false
+    pois: ["health", "education"],    // or true / false
+    boundaries: ["department", "commune"], // lines: country, department, arrondissement, commune, section
+    areas: ["commune"],               // named areas: department, arrondissement, commune
+  },
+});
+
+haiti.setShow({ preset: "boundaries", areas: ["department", "commune"] });
+```
+
+| Option | Values |
+|---|---|
+| `landcover`, `water`, `roads`, `roadLabels`, `places`, `areaLabels` | `true` / `false` |
+| `buildings` | `true` or `"2d"`, `"3d"`, `false` |
+| `pois` | `true`, `false`, or categories: `health`, `education`, `food`, `shop`, `transport`, `worship`, `government`, `money`, `leisure`, `tourism`, `other` |
+| `boundaries` | Lines from the map tiles. `country`, `department` (all zooms); `arrondissement`, `commune` (zoom 10+); `section` (zoom 12+) |
+| `areas` | Named areas: `department` (10), `arrondissement` (42), `commune` (140). Filled, labelled, clickable. Loaded only when used (175 KB). |
+
+### Departments, arrondissements and communes
+
+```js
+const haiti = createHaitiMap("map", { show: { preset: "boundaries", areas: ["department", "commune"] } });
+
+await haiti.highlightArea("commune", "Jacmel");          // outline it and zoom to it
+const communes = await haiti.getAreas("commune");          // [{ id, name, arrondissement, department, bounds }]
+const area = await haiti.getArea("department", "grand anse"); // accents and case ignored
+
+haiti.onAreaClick((area) => console.log(area.name, area.department));
+
+// Fill areas with your own colors, e.g. from your data:
+await haiti.setAreaColors("commune", { "Jacmel": "#c0392b", "Delmas": "#2980b9", "commune:hinche": "#27ae60" });
+haiti.clearAreaColors();
+```
+
+Each area has a stable `id` like `commune:cap-haitien`, its `name` with accents (Cap-Haïtien, Jérémie, Anse-à-Veau), and for communes its `arrondissement` and `department`. The layer ids are `area-fill-<level>`, `area-line-<level>`, `area-label-<level>` if you want to style them further with MapLibre.
+
+### Search
+
+```js
+const [place] = await haiti.search("okap");  // offline, ignores accents, other spellings; "18.54, -72.33" works too
+haiti.showPlace(place);                      // fly there and mark it
+
+// Or a ready-made search box (off by default), restyled with CSS variables (--hm-bg, --hm-accent, …):
+createHaitiMap("map", { searchControl: true });
+haiti.addSearchControl({ position: "top-right", placeholder: "Find a clinic", onSelect: (p) => {} });
+```
+
+### Labels
+
+```js
+createHaitiMap("map", { lang: "ht" });       // "fr" (default), "ht" (Kreyòl), "en"
+haiti.setLanguage("en");
+```
+
+Names missing in a language fall back to French, then the local name. Add Kreyòl names in OpenStreetMap (`name:ht`) and they appear after the next rebuild.
+
+### Everything else
+
+`haiti.map` is the MapLibre map: add your own layers, markers, popups, events. Any other option (`center`, `zoom`, `hash`, `maxBounds`, …) goes straight to MapLibre. The map files load from the free public copy; to host your own (more traffic, or fully offline), pass `baseUrl` — see [docs/HOSTING.md](docs/HOSTING.md).
 
 | Export | What |
 |---|---|
-| `createHaitiMap(container, { lang, baseUrl?, ...mapOptions })` | Map with `search`, `showPlace`, `clearPlace`, `setLanguage`, `loadSearch`, `remove`, `map`. |
-| `createStyle({ lang, baseUrl? })` | Just the MapLibre style, for your own map setup. Call `registerPmtilesProtocol()` first. |
-| `createSearch({ baseUrl? })` | Search without a map: works in Node, workers and servers (`haiti-map/search`). |
-| `searchIndex`, `prepareIndex`, `parseCoordinates`, `foldText` | The search building blocks. |
-| `HAITI_BOUNDS`, `LANGUAGES`, `labelExpression(lang)`, `setMapLanguage(map, lang)` | Helpers. |
+| `createHaitiMap(container, options)` | The map, with everything above. |
+| `createStyle({ theme, colors, show, lang, baseUrl })` | Just the MapLibre style, for your own setup. Call `registerPmtilesProtocol()` first. |
+| `createSearch({ baseUrl })` | Search without a map: Node, workers, servers (`haiti-map/search`). |
+| `SearchControl` | The search box as a MapLibre control. |
+| `THEMES`, `SHOW_PRESETS`, `POI_CATEGORIES`, `AREA_LEVELS`, `BOUNDARY_LEVELS`, `HAITI_BOUNDS` | Constants. |
+| `resolveColors`, `resolveShow`, `createLayers`, `applyStyleOptions`, `labelExpression`, `searchIndex`, `parseCoordinates`, `foldText` | Building blocks. |
 
-TypeScript types are included (`src/index.d.ts`).
+TypeScript types are included (`src/index.d.ts`). Ready-made styles for apps not using the package: `https://volcygithub.github.io/haiti-map/style.json` (also `style-dark.json`, `style-gray.json`).
 
 ## What's here
 
 | Path | Contents |
 |---|---|
+| `src/` | The npm package: map, style builder and themes, areas, search, search box, types. |
 | `scripts/mbtiles-to-pmtiles.mjs` | Converts the tiles into one `haiti.pmtiles` file that any static host can serve. |
-| `scripts/build-map-style.mjs` | Builds a MapLibre `style.json` from the tiles. |
-| `scripts/build-place-index.mjs` | Builds `search.sqlite`, an offline place/road name index that ignores accents. |
-| `scripts/build-search-json.mjs` | Exports that index as `search.json` so a browser can search with no backend. |
+| `scripts/build-place-index.mjs`, `scripts/build-search-json.mjs` | Offline place index (`search.sqlite`) and its browser version (`search.json`). |
+| `scripts/build-areas.mjs` | Named departments, arrondissements and communes (`areas.json`) with clean names, parents and label points. |
+| `scripts/build-map-style.mjs` | Ready-made `style.json` files, from the package's own style builder. |
+| `scripts/build-site.mjs`, `scripts/deploy-pages.mjs` | Static site for hosting, and publishing it to GitHub Pages. |
 | `scripts/verify-map.mjs`, `scripts/verify-pmtiles.mjs` | Check the style is valid, and that every PMTiles tile matches the original. |
 | `scripts/serve.mjs` | Small local server with the range requests PMTiles needs. |
-| `src/` | The npm package: `createHaitiMap`, style, offline search, types. |
 | `test/` | Unit tests (`npm test`). |
-| `demo/` | Demo page built on the package: map, offline search, coordinate search, language switch. |
+| `demo/` | Demo page built on the package. |
 | `tools/planetiler/` | The converter profile that turns an OSM extract into tiles, and the pinned Planetiler version. |
 | `assets/glyphs/` | Label fonts (Noto Sans), served next to the tiles. |
-| `data/` | *(not in git)* `haiti.mbtiles` tiles, the source OSM extract and Natural Earth land. |
+| `data/` | *(not in git)* `haiti.mbtiles`, the source OSM extract, Natural Earth land, `boundaries/` from geoBoundaries. |
 | `schemas/` | Field formats for data you collect later: addresses and roads. |
-| `docs/` | Use cases, roadmap, and [architecture](docs/ARCHITECTURE.md) (how routing and address search will plug in). |
+| `docs/` | Use cases, roadmap, hosting, and [architecture](docs/ARCHITECTURE.md) (how routing and address search will plug in). |
 
 ## Quick start (local)
 
@@ -86,22 +169,15 @@ Then open http://localhost:8080/demo/. Everything loads from this machine; no in
 | File | Size | What |
 |---|---|---|
 | `haiti.pmtiles` | ~74 MB | All map tiles, zoom 0–14. The browser only downloads the parts on screen. |
-| `style.json` | 11 KB | MapLibre style. |
 | `glyphs/` | ~0.5 MB | Label fonts. |
 | `search.json` | 7.4 MB (1.7 MB gzipped) | 109,000 place, road and point-of-interest names. |
 | `search.sqlite` | 19 MB | Same index for servers and desktop apps (SQLite full-text search). |
+| `areas.json` | 680 KB (175 KB gzipped) | 10 departments, 42 arrondissements, 140 communes. |
+| `style.json` | ~30 KB | Ready-made light style for `http://localhost:8080/dist`. |
 
-## Hosting
+## Rebuilding the data
 
-Copy `dist/` to any static host that supports HTTP range requests (GitHub Pages, Cloudflare R2, S3, Netlify, nginx). Build the style for that address:
-
-```powershell
-node scripts/build-map-style.mjs data/haiti.mbtiles dist/style.json --base=https://example.org/haiti-map --pmtiles=haiti.pmtiles
-```
-
-Then pass that address as `baseUrl` to `createHaitiMap`. The style inside the package is generated from the same tiles (`npm run build:template`), so rebuild and publish a new package version when the tile schema changes.
-
-## Rebuilding the tiles from a new OSM extract
+**Tiles**, from a new OSM extract:
 
 1. Download a fresh Haiti / Hispaniola `.osm.pbf` (for example from [Geofabrik](https://download.geofabrik.de/central-america/haiti-and-domrep.html)) into `data/source/`.
 2. Download the Planetiler jar listed in `tools/planetiler/release.json` and check its SHA-256.
@@ -111,17 +187,19 @@ Then pass that address as `baseUrl` to `createHaitiMap`. The style inside the pa
 java -cp tools/planetiler/planetiler.jar tools/planetiler/HaitiBasemap.java --osm_path=data/source/haiti-and-domrep-261109.osm.pbf --output=data/haiti.mbtiles --force
 ```
 
-4. Rebuild the style and search index, then run `npm run verify`.
+**Areas**: the geoBoundaries API (`https://www.geoboundaries.org/api/current/gbOpen/HTI/ADM1/`, `ADM2/`, `ADM3/`) gives each level's `simplifiedGeometryGeoJSON` link. Save them as `data/boundaries/HTI-ADM1.geojson`, `HTI-ADM2.geojson`, `HTI-ADM3.geojson`.
+
+Then `npm run build`, `npm run verify` and `npm test`.
 
 ## What it does not include
 
 - Turn-by-turn routing or street-address search yet (OSM address coverage in Haiti is thin). The project is set up to add both once fresh data is collected; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Satellite imagery or terrain elevation.
 - Live updates: the map is as current as the last rebuild.
-- Coastlines are simplified (Natural Earth 1:10m), so they may not line up exactly with detailed shoreline features.
+- Coastlines are simplified (Natural Earth 1:10m), and the area outlines come from other sources than the map tiles, so lines can differ slightly at the coast and between levels. The communes are FEWS NET's 2018 set (140); later changes to commune boundaries are not in it.
 
 ## Licenses
 
-Code: MIT ([LICENSE](LICENSE)). Map data and fonts keep their own licenses. You must show "© OpenStreetMap contributors" on any map. See [DATA-LICENSES.md](DATA-LICENSES.md).
+Code: MIT ([LICENSE](LICENSE)). Map data and fonts keep their own licenses, and the map shows the required attribution automatically. Don't hide it. See [DATA-LICENSES.md](DATA-LICENSES.md).
 
 Improve the map itself by editing [OpenStreetMap](https://www.openstreetmap.org/); the next rebuild picks it up.

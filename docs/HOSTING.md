@@ -1,6 +1,6 @@
 # Hosting the map files
 
-Apps using the package load the map data from `baseUrl`: `haiti.pmtiles` (~70 MB), `glyphs/`, `search.json`. Any static host works if it supports **HTTP range requests** (PMTiles reads small parts of the big file) and **CORS** (other sites must be allowed to load the files).
+Apps using the package load the map data from `baseUrl`: `haiti.pmtiles` (~70 MB), `glyphs/`, `search.json` (only when searching), `areas.json` (only when areas are used). Any static host works if it supports **HTTP range requests** (PMTiles reads small parts of the big file) and **CORS** (other sites must be allowed to load the files).
 
 ## GitHub Pages (default, free)
 
@@ -25,8 +25,8 @@ The site then serves:
 | Address | What |
 |---|---|
 | `https://volcygithub.github.io/haiti-map/` | Demo page |
-| `.../haiti.pmtiles`, `.../glyphs/`, `.../search.json` | Map files for `baseUrl` |
-| `.../style.json` | Ready-made MapLibre style for apps that don't use the package |
+| `.../haiti.pmtiles`, `.../glyphs/`, `.../search.json`, `.../areas.json` | Map files for `baseUrl` |
+| `.../style.json`, `style-dark.json`, `style-gray.json` | Ready-made MapLibre styles for apps that don't use the package |
 | `.../version.json` | Package version and OSM data date of what is published |
 
 `build-site.mjs` refuses to build if any file is 100 MB or more (GitHub's limit). `deploy-pages.mjs` replaces the branch with a single commit each time, so the repository does not grow with each data update.

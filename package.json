@@ -1,16 +1,19 @@
 {
   "name": "haiti-map",
   "version": "0.1.0",
-  "description": "Free, offline-capable vector map of Haiti (and the Dominican Republic) for MapLibre: tiles, style, fonts and local place search. No API key.",
+  "description": "Free, offline-capable vector map of Haiti for MapLibre: themes, departments and communes, French/Krey\u00f2l/English labels, offline place search. No API key.",
   "type": "module",
   "license": "MIT",
   "keywords": [
-    "haiti",
     "ayiti",
+    "communes",
+    "departments",
+    "haiti",
+    "kreyol",
     "map",
     "maplibre",
-    "openstreetmap",
     "offline",
+    "openstreetmap",
     "vector-tiles"
   ],
   "exports": {
@@ -25,6 +28,10 @@
     "./style": {
       "types": "./src/index.d.ts",
       "import": "./src/style.js"
+    },
+    "./themes": {
+      "types": "./src/index.d.ts",
+      "import": "./src/themes.js"
     }
   },
   "main": "./src/index.js",
@@ -39,16 +46,16 @@
     "node": ">=22.5"
   },
   "scripts": {
-    "build": "npm run build:pmtiles && npm run build:style && npm run build:glyphs && npm run build:search && npm run build:template",
+    "build": "npm run build:pmtiles && npm run build:glyphs && npm run build:search && npm run build:areas && npm run build:style",
     "build:pmtiles": "node scripts/mbtiles-to-pmtiles.mjs data/haiti.mbtiles dist/haiti.pmtiles",
-    "build:style": "node scripts/build-map-style.mjs data/haiti.mbtiles dist/style.json --base=http://localhost:8080/dist --pmtiles=haiti.pmtiles",
     "build:glyphs": "node -e \"require('fs').cpSync('assets/glyphs','dist/glyphs',{recursive:true})\"",
     "build:search": "node scripts/build-place-index.mjs data/haiti.mbtiles dist/search.sqlite && node scripts/build-search-json.mjs dist/search.sqlite dist/search.json",
+    "build:areas": "node scripts/build-areas.mjs data/boundaries dist/search.json dist/areas.json",
+    "build:style": "node scripts/build-map-style.mjs dist/style.json --base=http://localhost:8080/dist",
+    "build:site": "node scripts/build-site.mjs --url=https://volcygithub.github.io/haiti-map",
     "verify": "node scripts/verify-map.mjs data/haiti.mbtiles dist/style.json && node scripts/verify-pmtiles.mjs data/haiti.mbtiles dist/haiti.pmtiles",
-    "start": "node scripts/serve.mjs",
-    "build:template": "node scripts/build-map-style.mjs data/haiti.mbtiles src/style-template.js --base={{base}} --pmtiles=haiti.pmtiles --module",
     "test": "node --test \"test/*.test.mjs\"",
-    "build:site": "node scripts/build-site.mjs --url=https://volcygithub.github.io/haiti-map"
+    "start": "node scripts/serve.mjs"
   },
   "peerDependencies": {
     "maplibre-gl": "^6.0.0"

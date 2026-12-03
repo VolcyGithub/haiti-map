@@ -17,7 +17,7 @@ if (!publicUrl || !/^https:\/\//.test(publicUrl))
 const at = (...parts) => path.join(root, ...parts);
 const site = at("site");
 const dist = at("dist");
-for (const file of ["haiti.pmtiles", "search.json", "glyphs"])
+for (const file of ["haiti.pmtiles", "search.json", "areas.json", "glyphs"])
   statSync(path.join(dist, file)); // fails clearly if `npm run build` has not run
 
 rmSync(site, { recursive: true, force: true });
@@ -26,14 +26,16 @@ mkdirSync(site, { recursive: true });
 // Map files, at the root of the site so baseUrl is simply the site address.
 cpSync(path.join(dist, "haiti.pmtiles"), path.join(site, "haiti.pmtiles"));
 cpSync(path.join(dist, "search.json"), path.join(site, "search.json"));
+cpSync(path.join(dist, "areas.json"), path.join(site, "areas.json"));
 cpSync(path.join(dist, "glyphs"), path.join(site, "glyphs"), { recursive: true });
-execFileSync(process.execPath, [
-  at("scripts", "build-map-style.mjs"),
-  at("data", "haiti.mbtiles"),
-  path.join(site, "style.json"),
-  `--base=${publicUrl}`,
-  "--pmtiles=haiti.pmtiles",
-]);
+// Ready-made styles for apps that use MapLibre without the package.
+for (const theme of ["light", "dark", "gray"])
+  execFileSync(process.execPath, [
+    at("scripts", "build-map-style.mjs"),
+    path.join(site, theme === "light" ? "style.json" : `style-${theme}.json`),
+    `--base=${publicUrl}`,
+    `--theme=${theme}`,
+  ]);
 
 // Licenses and attribution travel with the data.
 cpSync(at("DATA-LICENSES.md"), path.join(site, "DATA-LICENSES.md"));
@@ -69,13 +71,16 @@ writeFileSync(path.join(site, "index.html"), page);
 
 // GitHub Pages: serve files as they are (no Jekyll processing).
 writeFileSync(path.join(site, ".nojekyll"), "");
-const metadata = JSON.parse(readFileSync(path.join(site, "style.json"), "utf8")).metadata;
+const { DatabaseSync } = await import("node:sqlite");
+const archive = new DatabaseSync(at("data", "haiti.mbtiles"), { readOnly: true });
+const osmDate = archive.prepare("SELECT value FROM metadata WHERE name='planetiler:osm:osmosisreplicationtime'").get()?.value;
+archive.close();
 writeFileSync(
   path.join(site, "version.json"),
   JSON.stringify(
     {
       package: JSON.parse(readFileSync(at("package.json"), "utf8")).version,
-      osmDataDate: metadata["haiti-map:source-date"],
+      osmDataDate: osmDate,
       builtAt: new Date().toISOString(),
       baseUrl: publicUrl,
     },
