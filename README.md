@@ -4,12 +4,12 @@ A free vector map of Haiti that any web, desktop or mobile app can use: **no API
 
 OpenStreetMap data packaged for [MapLibre](https://maplibre.org/), with light, dark and gray themes you can recolor, departments / arrondissements / communes you can fill, click and highlight, your own data as points, clusters, heatmaps, ranges or colored communes, labels in French, Kreyòl or English, and offline place search. Local developers get a real alternative to Google Maps.
 
-> **Status:** early (0.1.0, not yet published to npm). **Live demo: https://volcygithub.github.io/haiti-map/** · **Documentation & API, with screenshots and runnable examples — in French (https://volcygithub.github.io/haiti-map/docs/), Kreyòl (…/docs/ht/) and English (…/docs/en/)** — the same address hosts the map files for free, so apps need no setup. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status:** early (0.1.0, [on npm](https://www.npmjs.com/package/haiti-map)). **Live demo: https://volcygithub.github.io/haiti-map/** · **Documentation & API, with screenshots and runnable examples — in French (https://volcygithub.github.io/haiti-map/docs/), Kreyòl (…/docs/ht/) and English (…/docs/en/)** — the same address hosts the map files for free, so apps need no setup. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Use it
 
 ```powershell
-npm install maplibre-gl github:VolcyGithub/haiti-map   # until it is on npm: npm install haiti-map maplibre-gl
+npm install maplibre-gl haiti-map
 ```
 
 ```js
