@@ -20,3 +20,5 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how these plug in.
 ## Done since 0.1.0
 
 - ✅ Optional ready-made search box (`searchControl: true`), themed, keyboard accessible, in French / Kreyòl / English.
+- ✅ Your data on the map: `addData` (points, clusters, heatmap, real-distance ranges, lines, areas) from GeoJSON, API rows, CSV, GPX, KML, URLs, Promises or functions, with popups, clicks, live refresh and legends; `colorAreasBy` (choropleth by commune, arrondissement or department); `getAreaAt`.
+- Next for data: Excel (`.xlsx`) and shapefiles (would add dependencies; convert to CSV / GeoJSON for now), icons for points, time sliders.

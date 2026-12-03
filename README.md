@@ -2,7 +2,7 @@
 
 A free vector map of Haiti that any web, desktop or mobile app can use: **no API key, no billing account, and it works offline.**
 
-OpenStreetMap data packaged for [MapLibre](https://maplibre.org/), with light, dark and gray themes you can recolor, departments / arrondissements / communes you can fill, click and highlight, labels in French, Kreyòl or English, and offline place search. Local developers get a real alternative to Google Maps.
+OpenStreetMap data packaged for [MapLibre](https://maplibre.org/), with light, dark and gray themes you can recolor, departments / arrondissements / communes you can fill, click and highlight, your own data as points, clusters, heatmaps, ranges or colored communes, labels in French, Kreyòl or English, and offline place search. Local developers get a real alternative to Google Maps.
 
 > **Status:** early (0.1.0, not yet published to npm). **Live demo: https://volcygithub.github.io/haiti-map/** — the same address hosts the map files for free, so apps need no setup. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -19,7 +19,7 @@ import { createHaitiMap } from "haiti-map";
 const haiti = createHaitiMap("map"); // that's all: light theme, French labels
 ```
 
-You get **only the map**. The search box, buttons and panels in the demo are not added to your page unless you ask (`searchControl: true`, below).
+You get **only the map**. The search box, buttons and panels in the demo are not added to your page unless you ask (`searchControl: true`, below). The same goes for legends: one appears only when you color by data.
 
 ### Themes and your own colors
 
@@ -83,6 +83,69 @@ haiti.clearAreaColors();
 
 Each area has a stable `id` like `commune:cap-haitien`, its `name` with accents (Cap-Haïtien, Jérémie, Anse-à-Veau), and for communes its `arrondissement` and `department`. The layer ids are `area-fill-<level>`, `area-line-<level>`, `area-label-<level>` if you want to style them further with MapLibre.
 
+### Put your data on the map
+
+Give `addData` what you have; it finds the coordinates and draws it.
+
+```js
+// Rows straight from your API: lat/lon fields are found (lat, latitude, lng, location: {lat, lng}, "18.5, -72.3", …)
+await haiti.addData("clinics", "https://api.example.org/clinics", { as: "clusters", popup: true });
+
+// A function or Promise works too; with refresh it is called again every 30 s (paused while the tab is hidden)
+await haiti.addData("trucks", () => fetch("/api/trucks").then((r) => r.json()), { refresh: 30, label: "plate" });
+
+// CSV (commas or semicolons, decimal commas), GPX tracks, KML from Google Earth, GeoJSON: text, file contents or URL
+await haiti.addData("route", gpxText, { color: "#2563eb", width: 4, fit: true });
+
+// Real distances: a 5 km circle around each point (or a radius per row: { radius: "range_m" })
+await haiti.addData("coverage", clinics, { as: "range", radius: 5000 });
+
+// Density of thousands of points
+await haiti.addData("schools", schools, { as: "heatmap", weight: "students" });
+
+// Color by a field: numbers get a color scale, text gets distinct colors; a legend is added
+await haiti.addData("sites", sites, { colorBy: "status", sizeBy: "beds", popup: (row) => `<b>${escapeHtml(row.name)}</b>` });
+```
+
+| `as` | For |
+|---|---|
+| `"auto"` (default) | Points, lines or areas from the geometry; clusters above 2,000 points. |
+| `"points"` | Dots: `color`, `colorBy`, `size`, `sizeBy`, `label`. |
+| `"clusters"` | Many points grouped with counts; click a group to zoom in. |
+| `"heatmap"` | Density; turns into points from zoom 13. `weight`, `colors`. |
+| `"range"` | A circle of `radius` meters (real distance on the ground) around each point. |
+| `"lines"`, `"areas"` | Routes, tracks, zones (GeoJSON, GPX, KML). |
+
+Data sets follow the theme (`setTheme` recolors them), sit under the place names, and stay when you change `show`. You get back a handle: `count`, `skipped` (rows without coordinates), `swapped` (lat/lon given the wrong way round, fixed), `bounds`, `rows`, `update(newData?)`, `remove()`. Also `haiti.updateData(id, data?)`, `haiti.removeData(id)`, and:
+
+```js
+haiti.onDataClick("clinics", (row) => openDetails(row.id)); // your original row, nested fields included
+```
+
+Wrapped API answers like `{ data: [...] }` or `{ results: [...] }` are unwrapped; otherwise say where the list is: `{ path: "data.items" }`. Coordinates under other names: `{ lat: "y_coord", lon: "x_coord" }`. Headers or credentials for a URL: `{ fetchOptions: { headers } }`. Popups made with `popup: true` escape the data; with your own function, escape it yourself (`escapeHtml` is exported).
+
+### Color communes by your data
+
+```js
+// Rows with a commune name and a number: added up per commune, colored on a scale, with a legend
+const result = await haiti.colorAreasBy("commune", "https://api.example.org/cases.csv");
+// { matched: 131, unknown: ["Jacmel-Nord"], key: "commune", value: "cases", breaks: [...], colors: [...] }
+
+await haiti.colorAreasBy("department", { "Ouest": 120, "Nord": 45, "Sud": 30 }, { colors: "blue", legend: { title: "Cases" } });
+
+// One row per event? Without a number field, rows are counted per area.
+await haiti.colorAreasBy("commune", visits, { key: "commune" });
+
+haiti.onAreaClick((area) => console.log(area.name, area.value));
+haiti.clearAreaColors();
+```
+
+Names are matched without accents or case, and "Commune de …" prefixes are ignored. Options: `key`, `value`, `aggregate` (`sum`, `count`, `mean`, `min`, `max`, `first`), `classes`, `method` (`quantile`, `equal`), `colors` (`orange`, `red`, `blue`, `green`, `purple`, or your own list), `legend`.
+
+Which commune is a point in? `await haiti.getAreaAt("commune", lon, lat)` gives the area (with its arrondissement and department) or `null`.
+
+The data helpers also work without a map, in Node or a worker: `loadData`, `loadRows`, `parseCsv`, `parseGpx`, `parseKml`, `circlePolygon`, `distance`, `pointInGeometry`, `classify`.
+
 ### Search
 
 ```js
@@ -112,8 +175,10 @@ Names missing in a language fall back to French, then the local name. Add Kreyò
 | `createHaitiMap(container, options)` | The map, with everything above. |
 | `createStyle({ theme, colors, show, lang, baseUrl })` | Just the MapLibre style, for your own setup. Call `registerPmtilesProtocol()` first. |
 | `createSearch({ baseUrl })` | Search without a map: Node, workers, servers (`haiti-map/search`). |
-| `SearchControl` | The search box as a MapLibre control. |
-| `THEMES`, `SHOW_PRESETS`, `POI_CATEGORIES`, `AREA_LEVELS`, `BOUNDARY_LEVELS`, `HAITI_BOUNDS` | Constants. |
+| `SearchControl`, `LegendControl` | The search box and legend as MapLibre controls. |
+| `loadData`, `loadRows`, `toFeatureCollection`, `parseCsv`, `parseGpx`, `parseKml` | Read data from anything into GeoJSON or rows; no map needed. |
+| `circlePolygon`, `distance`, `featureBounds`, `pointInGeometry`, `classify`, `colorScale`, `escapeHtml` | Geometry, color and safety helpers. |
+| `THEMES`, `SHOW_PRESETS`, `POI_CATEGORIES`, `AREA_LEVELS`, `BOUNDARY_LEVELS`, `HAITI_BOUNDS`, `DISPLAY_TYPES`, `SCALES`, `CATEGORY_COLORS` | Constants. |
 | `resolveColors`, `resolveShow`, `createLayers`, `applyStyleOptions`, `labelExpression`, `searchIndex`, `parseCoordinates`, `foldText` | Building blocks. |
 
 TypeScript types are included (`src/index.d.ts`). Ready-made styles for apps not using the package: `https://volcygithub.github.io/haiti-map/style.json` (also `style-dark.json`, `style-gray.json`).
@@ -122,7 +187,7 @@ TypeScript types are included (`src/index.d.ts`). Ready-made styles for apps not
 
 | Path | Contents |
 |---|---|
-| `src/` | The npm package: map, style builder and themes, areas, search, search box, types. |
+| `src/` | The npm package: map, style builder and themes, areas, your data (`data.js` loading, `data-layers.js` drawing), search, search box, types. |
 | `scripts/mbtiles-to-pmtiles.mjs` | Converts the tiles into one `haiti.pmtiles` file that any static host can serve. |
 | `scripts/build-place-index.mjs`, `scripts/build-search-json.mjs` | Offline place index (`search.sqlite`) and its browser version (`search.json`). |
 | `scripts/build-areas.mjs` | Named departments, arrondissements and communes (`areas.json`) with clean names, parents and label points. |
@@ -195,6 +260,7 @@ Then `npm run build`, `npm run verify` and `npm test`.
 
 - Turn-by-turn routing or street-address search yet (OSM address coverage in Haiti is thin). The project is set up to add both once fresh data is collected; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Satellite imagery or terrain elevation.
+- Excel files and shapefiles for `addData`: save them as CSV or GeoJSON first (QGIS, Excel "Save as CSV", mapshaper.org).
 - Live updates: the map is as current as the last rebuild.
 - Coastlines are simplified (Natural Earth 1:10m), and the area outlines come from other sources than the map tiles, so lines can differ slightly at the coast and between levels. The communes are FEWS NET's 2018 set (140); later changes to commune boundaries are not in it.
 

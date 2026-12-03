@@ -13,10 +13,14 @@ import {
 } from "./style.js";
 import { createSearch, foldText } from "./search.js";
 import { SearchControl } from "./search-control.js";
+import { loadRows, pointInGeometry, featureBounds } from "./data.js";
+import { createDataLayers, colorScale, formatNumber } from "./data-layers.js";
 
 export * from "./style.js";
 export * from "./search.js";
+export * from "./data.js";
 export { SearchControl } from "./search-control.js";
+export { createDataLayers, colorScale, formatNumber, LegendControl, rowToHtml, DISPLAY_TYPES } from "./data-layers.js";
 
 let protocolRegistered = false;
 
@@ -83,11 +87,20 @@ export function createHaitiMap(
 
   // Run after the first style load. (isStyleLoaded() turns false again while sources reload,
   // and "load" fires only once, so it cannot be used to wait later on.)
+  // "style.load" is used rather than "load": "load" waits for a first frame, which a tab in the
+  // background never draws, so data added there would wait until the tab is shown.
   let styleLoaded = false;
-  map.once("load", () => (styleLoaded = true));
+  const waiting = [];
+  const markLoaded = () => {
+    if (styleLoaded) return;
+    styleLoaded = true;
+    for (const callback of waiting.splice(0)) callback();
+  };
+  map.once("style.load", markLoaded);
+  map.once("load", markLoaded);
   function whenStyleReady(callback) {
     if (styleLoaded || map.isStyleLoaded()) callback();
-    else map.once("load", callback);
+    else waiting.push(callback);
   }
   const accent = () => resolveColors(state.theme, state.colors).accent;
 
@@ -102,10 +115,18 @@ export function createHaitiMap(
     });
   });
 
+  const data = createDataLayers(map, {
+    ready: () => new Promise((resolve) => whenStyleReady(resolve)),
+    colors: () => resolveColors(state.theme, state.colors),
+    theme: () => state.theme,
+    lang: () => state.lang,
+  });
+
   function restyle() {
     whenStyleReady(() => {
       applyStyleOptions(map, state);
       if (map.getLayer(MARKER)) map.setPaintProperty(MARKER, "circle-color", accent());
+      data.retheme();
       if (state.show.areas.length) loadAreas().catch(() => {});
     });
   }
@@ -145,6 +166,30 @@ export function createHaitiMap(
   }
   let highlightedId = null;
   const colored = new Map(); // level -> ids with a color
+  const areaValues = new Map(); // area id -> value from colorAreasBy
+  const areaBounds = new WeakMap();
+  function areaAt(level, point) {
+    return areas.find((f) => {
+      if (f.properties.level !== level) return false;
+      let bounds = areaBounds.get(f);
+      if (!bounds) areaBounds.set(f, (bounds = featureBounds({ features: [f] })));
+      const [[w, s], [e, n]] = bounds;
+      return point[0] >= w && point[0] <= e && point[1] >= s && point[1] <= n && pointInGeometry(point, f.geometry);
+    });
+  }
+  function matcher(level) {
+    const index = new Map();
+    for (const f of areas) {
+      if (f.properties.level !== level) continue;
+      index.set(f.properties.id, f);
+      index.set(foldText(f.properties.name), f);
+    }
+    return (value) => {
+      if (value === null || value === undefined || typeof value === "object") return undefined;
+      const text = String(value);
+      return index.get(text) ?? index.get(foldText(text)) ?? index.get(foldText(text.replace(/^(commune|arrondissement|d[ée]partement)( de| du| des)?\s+/i, "")));
+    };
+  }
 
   function showLevel(level) {
     if (!state.show.areas.includes(level)) {
@@ -264,11 +309,9 @@ export function createHaitiMap(
       await loadAreas();
       const ids = [];
       const unknown = [];
+      const match = matcher(level);
       for (const [key, color] of Object.entries(colorsByArea)) {
-        const wanted = foldText(key);
-        const feature = areas.find(
-          (f) => f.properties.level === level && (f.properties.id === key || foldText(f.properties.name) === wanted),
-        );
+        const feature = match(key);
         if (feature) ids.push([feature.properties.id, color]);
         else unknown.push(key);
       }
@@ -279,14 +322,131 @@ export function createHaitiMap(
       showLevel(level);
       return { colored: ids.length, unknown };
     },
-    /** Remove colors set with setAreaColors (one level, or all). */
+    /** Remove colors set with setAreaColors or colorAreasBy (one level, or all), and their legend. */
     clearAreaColors(level) {
       for (const [lvl, ids] of colored) {
         if (level && lvl !== level) continue;
-        for (const id of ids) map.setFeatureState({ source: AREAS, id }, { color: null });
+        for (const id of ids) {
+          map.setFeatureState({ source: AREAS, id }, { color: null });
+          areaValues.delete(id);
+        }
         colored.delete(lvl);
+        data.legend.delete(`areas:${lvl}`);
       }
     },
+    /**
+     * Color areas by your data (a choropleth): rows with an area name and a value, { name: value },
+     * CSV, JSON, a URL, a Promise or a function. Fields are detected; several rows per area are
+     * added up (or counted when there is no number). Shows a legend.
+     * @returns {Promise<{matched, unknown, key, value, values, breaks, colors}>}
+     */
+    async colorAreasBy(level, input, options = {}) {
+      checkLevel(level);
+      const { key, value, aggregate, legend = true, format, path, fetch: fetchImpl, fetchOptions } = options;
+      const [rows] = await Promise.all([loadRows(input, { format, path, fetch: fetchImpl, fetchOptions }), loadAreas()]);
+      if (!rows.length) throw new Error("No rows to color by.");
+      const match = matcher(level);
+      const fields = [...new Set(rows.slice(0, 50).flatMap((row) => Object.keys(row)))];
+      let keyField = key;
+      if (!keyField) {
+        let best = 0;
+        for (const field of fields) {
+          const hits = rows.slice(0, 200).filter((row) => match(row[field])).length;
+          if (hits > best) [best, keyField] = [hits, field];
+        }
+        if (!keyField) {
+          const examples = areas.filter((f) => f.properties.level === level).slice(0, 3).map((f) => f.properties.name);
+          throw new Error(`No field holds ${level} names or ids (like ${examples.join(", ")}). Fields seen: ${fields.join(", ")}. Pass { key: "..." }.`);
+        }
+      }
+      const isNumber = (v) => v !== null && v !== "" && v !== undefined && Number.isFinite(Number(v)) && typeof v !== "boolean";
+      let valueField = value;
+      if (valueField === undefined) {
+        // Coordinates, ids and codes are numbers too, but not values to color by.
+        const notValue = /^(lat|latitude|lon|lng|long|longitude|x|y|id|fid|gid|objectid|zoom|.*[_ ]?(id|code|zip))$/i;
+        valueField = fields.find(
+          (f) => f !== keyField && !notValue.test(f) && rows.filter((r) => isNumber(r[f])).length >= rows.length * 0.8,
+        ) ?? null;
+      }
+      const read = (row) => (typeof valueField === "function" ? valueField(row) : valueField ? row[valueField] : 1);
+      const groups = new Map();
+      const unknown = new Set();
+      for (const row of rows) {
+        const feature = match(row[keyField]);
+        if (!feature) {
+          if (row[keyField] !== undefined && row[keyField] !== "") unknown.add(String(row[keyField]));
+          continue;
+        }
+        const list = groups.get(feature.properties.id) ?? [];
+        list.push(read(row));
+        groups.set(feature.properties.id, list);
+      }
+      const numeric = [...groups.values()].flat().every((v) => v === null || v === undefined || v === "" || isNumber(v));
+      const how = aggregate ?? (!valueField ? "count" : numeric ? "sum" : "first");
+      const combine = {
+        count: (list) => list.length,
+        sum: (list) => list.reduce((a, v) => a + (isNumber(v) ? Number(v) : 0), 0),
+        mean: (list) => { const n = list.filter(isNumber).map(Number); return n.length ? n.reduce((a, v) => a + v, 0) / n.length : null; },
+        min: (list) => Math.min(...list.filter(isNumber).map(Number)),
+        max: (list) => Math.max(...list.filter(isNumber).map(Number)),
+        first: (list) => list.find((v) => v !== null && v !== undefined && v !== ""),
+      }[how];
+      if (!combine) throw new Error(`Unknown aggregate "${how}". Use sum, count, mean, min, max or first.`);
+      const values = Object.fromEntries([...groups].map(([id, list]) => [id, combine(list)]));
+      const scale = colorScale(Object.values(values), {
+        classes: options.classes, method: options.method, colors: options.colors,
+        format: options.formatValue ?? ((v) => formatNumber(v, state.lang)),
+      });
+      const colorsById = {};
+      for (const [id, v] of Object.entries(values)) {
+        const color = scale.colorFor(v);
+        if (color) colorsById[id] = color;
+      }
+      await api.setAreaColors(level, colorsById);
+      for (const [id, v] of Object.entries(values)) areaValues.set(id, v);
+      if (legend) {
+        const settings = typeof legend === "object" ? legend : {};
+        const name = typeof valueField === "string" ? valueField : how === "count" ? "count" : "value";
+        data.legend.set(`areas:${level}`, {
+          title: settings.title ?? name,
+          items: scale.items,
+          note: settings.note ?? `${Object.keys(colorsById).length} / ${areas.filter((f) => f.properties.level === level).length} ${level}s`,
+        }, settings.position);
+      } else data.legend.delete(`areas:${level}`);
+      return {
+        matched: Object.keys(colorsById).length,
+        unknown: [...unknown],
+        key: keyField,
+        value: typeof valueField === "string" ? valueField : null,
+        aggregate: how,
+        values,
+        breaks: scale.breaks ?? null,
+        colors: scale.colors,
+      };
+    },
+    /** The area of a level containing a point, or null (off the coast, outside Haiti). */
+    async getAreaAt(level, lon, lat) {
+      checkLevel(level);
+      if (Array.isArray(lon)) [lon, lat] = lon;
+      await loadAreas();
+      const feature = areaAt(level, [Number(lon), Number(lat)]);
+      return feature ? describe(feature) : null;
+    },
+
+    /**
+     * Put your data on the map: GeoJSON, rows from an API, CSV, GPX, KML, a URL, a Promise or a function.
+     * as: "auto" | "points" | "clusters" | "heatmap" | "range" | "lines" | "areas". Same id replaces.
+     * @returns {Promise<{id, display, count, skipped, swapped, bounds, rows, update, remove}>}
+     */
+    addData: (id, input, options) => data.add(id, input, options),
+    /** Reload a data set (from its URL or function), or replace its data. */
+    updateData: (id, input) => data.update(id, input),
+    /** Remove a data set and its layers and legend. */
+    removeData: (id) => data.remove(id),
+    /** A data set added earlier, or null. */
+    getData: (id) => data.get(id),
+    /** Call back with the original row when someone clicks a feature of this data set. */
+    onDataClick: (id, callback) => data.onClick(id, callback),
     /**
      * Call back when someone clicks a shown area (the finest level shown).
      * Returns a function that stops listening.
@@ -295,7 +455,10 @@ export function createHaitiMap(
       const layers = AREA_LEVELS.map((level) => `area-fill-${level}`);
       const click = (event) => {
         const feature = map.queryRenderedFeatures(event.point, { layers })[0];
-        if (feature) callback({ ...feature.properties }, event);
+        if (!feature) return;
+        const area = { ...feature.properties };
+        if (areaValues.has(area.id)) area.value = areaValues.get(area.id);
+        callback(area, event);
       };
       const move = (event) => {
         map.getCanvas().style.cursor = map.queryRenderedFeatures(event.point, { layers }).length ? "pointer" : "";
@@ -322,7 +485,10 @@ export function createHaitiMap(
       control = null;
     },
     /** Remove the map and free its resources. */
-    remove: () => map.remove(),
+    remove: () => {
+      data.removeAll();
+      map.remove();
+    },
   };
   if (searchControl) api.addSearchControl(searchControl === true ? {} : searchControl);
   return api;

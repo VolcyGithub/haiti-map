@@ -61,7 +61,7 @@ const replacements = [
   ["../node_modules/pmtiles/dist/esm/index.js", "./vendor/pmtiles.js"],
   ["../node_modules/fflate/esm/browser.js", "./vendor/fflate.js"],
   ["../src/index.js", "./lib/index.js"],
-  ['baseUrl: "../dist"', 'baseUrl: "."'],
+  ['const MAP_FILES = "../dist"', 'const MAP_FILES = "."'],
 ];
 for (const [from, to] of replacements) {
   if (!page.includes(from)) throw new Error(`Demo page no longer contains ${from}; update build-site.mjs.`);

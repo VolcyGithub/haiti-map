@@ -2,6 +2,9 @@ import type {
   Map as MapLibreMap,
   MapOptions,
   MapMouseEvent,
+  MapGeoJSONFeature,
+  ControlPosition,
+  FitBoundsOptions,
   StyleSpecification,
   LayerSpecification,
   ExpressionSpecification,
@@ -139,6 +142,132 @@ export interface HaitiMapOptions extends Omit<MapOptions, "container" | "style">
   searchControl?: boolean | SearchControlOptions;
 }
 
+// ---- Your data ----
+
+export type DisplayType = "auto" | "points" | "clusters" | "heatmap" | "range" | "lines" | "areas";
+export type DataFormat = "geojson" | "json" | "csv" | "gpx" | "kml";
+export type Row = Record<string, any>;
+export type FeatureCollection = { type: "FeatureCollection"; features: any[] };
+/**
+ * Anything addData can read: GeoJSON, rows from an API (lat/lon fields found automatically),
+ * an object wrapping rows ({ data: [...] }), CSV / GPX / KML / JSON text, a URL,
+ * a Promise of any of these, or a (async) function returning one (called again on refresh).
+ */
+export type DataInput = object | any[] | string | URL | Promise<any> | (() => any);
+/** A field name, or a function of the row. */
+export type RowValue<T> = string | ((row: Row) => T);
+/** A color scale name (light to dark) or your own list of colors. */
+export type ScaleName = "orange" | "red" | "blue" | "green" | "purple";
+
+export interface LoadOptions {
+  /** Force a format instead of detecting it. */
+  format?: DataFormat;
+  /** Field names for coordinates when they are not detected. */
+  lat?: string;
+  lon?: string;
+  /** Where the list of rows is in an API response, e.g. "data.items". */
+  path?: string;
+  fetch?: typeof fetch;
+  /** Passed to fetch for URLs: headers, credentials, ... */
+  fetchOptions?: RequestInit;
+}
+
+export interface LegendOptions {
+  title?: string;
+  note?: string;
+  position?: ControlPosition;
+}
+
+export interface AddDataOptions extends LoadOptions {
+  /** How to draw it. "auto": points (clusters above 2,000), lines or areas from the geometry. */
+  as?: DisplayType;
+  /** One color, or a color per row. Default: the theme's accent (follows setTheme). */
+  color?: string | ((row: Row) => string | null | undefined);
+  /** Color by a field: numbers get classes on a scale, text gets distinct colors. Adds a legend. */
+  colorBy?: RowValue<any>;
+  /** For colorBy: a scale name or list (numbers), or a list / { value: color } map (categories). */
+  colors?: ScaleName | string[] | Record<string, string>;
+  classes?: number;
+  method?: "quantile" | "equal";
+  /** Show a legend (default: true with colorBy). */
+  legend?: boolean | LegendOptions;
+  /** Point radius in pixels (default 6). */
+  size?: number;
+  /** Size points by a number field, between sizeRange pixels (default [4, 18]). */
+  sizeBy?: RowValue<number>;
+  sizeRange?: [number, number];
+  /** Range: radius in meters (real distance), as a number, field or function. Default 1000. */
+  radius?: number | RowValue<number>;
+  /** Heatmap: weight each point by a number field. */
+  weight?: RowValue<number>;
+  /** Heatmap: strength (default 0.15) and radius in pixels at zoom 6 and 14 (default [5, 28]). */
+  intensity?: number;
+  heatRadius?: [number, number];
+  /** Line width in pixels (default 3). */
+  width?: number;
+  opacity?: number;
+  /** Text next to each point: a field or function. */
+  label?: RowValue<string | number>;
+  /** Popup on click: true for a table of the row's fields (escaped), or your own HTML / element. */
+  popup?: boolean | ((row: Row, feature: MapGeoJSONFeature) => string | HTMLElement | null | false);
+  /** Reload every N seconds (paused while the page is hidden). */
+  refresh?: number;
+  onRefresh?: (data: DataHandle) => void;
+  onError?: (error: Error) => void;
+  /** Zoom to the data once loaded. */
+  fit?: boolean | FitBoundsOptions;
+  clusterRadius?: number;
+  /** Credit for your data, shown with the map's attribution. */
+  attribution?: string;
+}
+
+export interface DataHandle {
+  readonly id: string;
+  readonly display: DisplayType;
+  /** Rows drawn. */
+  readonly count: number;
+  /** Rows without usable coordinates. */
+  readonly skipped: number;
+  /** Rows whose lat/lon were swapped and fixed. */
+  readonly swapped: number;
+  readonly bounds: Bounds | null;
+  /** The original rows, in order. */
+  readonly rows: Row[];
+  /** Reload (from the URL or function), or replace the data. */
+  update(input?: DataInput): Promise<DataHandle>;
+  remove(): boolean;
+}
+
+export interface ColorAreasOptions extends Omit<LoadOptions, "lat" | "lon"> {
+  /** Field with the area's name or id. Detected if left out. */
+  key?: string;
+  /** Field (or function) with the value. Detected if left out; with none, rows are counted. */
+  value?: RowValue<any> | null;
+  /** How rows of the same area combine. Default: sum for numbers, count without a value, first for text. */
+  aggregate?: "sum" | "count" | "mean" | "min" | "max" | "first";
+  classes?: number;
+  method?: "quantile" | "equal";
+  colors?: ScaleName | string[] | Record<string, string>;
+  legend?: boolean | LegendOptions;
+  /** Number format in the legend. */
+  formatValue?: (value: number) => string;
+}
+
+export interface ColorAreasResult {
+  /** Areas colored. */
+  matched: number;
+  /** Names in your data that match no area. */
+  unknown: string[];
+  key: string;
+  value: string | null;
+  aggregate: string;
+  /** Value per area id. */
+  values: Record<string, any>;
+  /** Upper limit of each class (numbers), or null for categories. */
+  breaks: number[] | null;
+  colors: string[];
+}
+
 export interface HaitiMap {
   /** The MapLibre map, for anything this wrapper does not cover. */
   readonly map: MapLibreMap;
@@ -166,8 +295,21 @@ export interface HaitiMap {
   /** Fill areas with colors by name or id; shows that level. Returns how many matched and the names that did not. */
   setAreaColors(level: AreaLevel, colorsByArea: Record<string, string>): Promise<{ colored: number; unknown: string[] }>;
   clearAreaColors(level?: AreaLevel): void;
-  /** Called with the clicked area. Returns a function that stops listening. */
-  onAreaClick(callback: (area: Omit<Area, "bounds">, event: MapMouseEvent) => void): () => void;
+  /** Called with the clicked area (with `value` after colorAreasBy). Returns a function that stops listening. */
+  onAreaClick(callback: (area: Omit<Area, "bounds"> & { value?: any }, event: MapMouseEvent) => void): () => void;
+  /** Color areas by your data (choropleth), with a legend. */
+  colorAreasBy(level: AreaLevel, input: DataInput, options?: ColorAreasOptions): Promise<ColorAreasResult>;
+  /** The area containing a point, or null. */
+  getAreaAt(level: AreaLevel, lon: number, lat: number): Promise<Area | null>;
+  getAreaAt(level: AreaLevel, point: [number, number]): Promise<Area | null>;
+
+  /** Put your data on the map. The same id replaces earlier data. */
+  addData(id: string, input: DataInput, options?: AddDataOptions): Promise<DataHandle>;
+  updateData(id: string, input?: DataInput): Promise<DataHandle>;
+  removeData(id: string): boolean;
+  getData(id: string): DataHandle | null;
+  /** Called with the original row when a feature of this data set is clicked. Returns a function that stops listening. */
+  onDataClick(id: string, callback: (row: Row, event: MapMouseEvent, feature: MapGeoJSONFeature) => void): () => void;
 
   addSearchControl(options?: SearchControlOptions): SearchControl;
   removeSearchControl(): void;
@@ -203,3 +345,45 @@ export function parseCoordinates(text: string): { lat: number; lon: number } | n
 export function prepareIndex(data: SearchIndexFile): PreparedPlace[];
 export function searchIndex(index: PreparedPlace[], query: string, options?: SearchOptions): Place[];
 export function createSearch(options?: { baseUrl?: string; url?: string; fetch?: typeof fetch }): Searcher;
+
+// ---- Data helpers (also work without a map: Node, workers) ----
+
+export const DISPLAY_TYPES: DisplayType[];
+export const SCALES: Record<ScaleName, string[]>;
+export const CATEGORY_COLORS: string[];
+export function loadData(input: DataInput, options?: LoadOptions): Promise<FeatureCollection & { skipped: number; swapped: number }>;
+export function toFeatureCollection(input: any, options?: Omit<LoadOptions, "fetch" | "fetchOptions">): FeatureCollection & { skipped: number; swapped: number };
+export function loadRows(input: DataInput, options?: Omit<LoadOptions, "lat" | "lon">): Promise<Row[]>;
+export function rowsToFeatures(rows: Row[], options?: { lat?: string; lon?: string }): FeatureCollection & { skipped: number; swapped: number };
+export function detectCoordinateFields(rows: Row[], options?: { lat?: string; lon?: string }): any;
+export function parseCsv(text: string): Row[];
+export function parseGpx(xml: string): FeatureCollection;
+export function parseKml(xml: string): FeatureCollection;
+export function sniffFormat(text: string): DataFormat | string;
+/** A circle of `radius` meters (real distance) as a GeoJSON Polygon. */
+export function circlePolygon(center: [number, number], radius: number, steps?: number): { type: "Polygon"; coordinates: number[][][] };
+/** Meters between two [lon, lat] points. */
+export function distance(a: [number, number], b: [number, number]): number;
+export function featureBounds(collection: { features: any[] }): Bounds | null;
+export function pointInGeometry(point: [number, number], geometry: any): boolean;
+export function classify(values: number[], options?: { classes?: number; method?: "quantile" | "equal"; colors?: ScaleName | string[] }): {
+  breaks: number[]; colors: string[]; colorFor(value: number): string | null;
+};
+export function colorScale(values: any[], options?: { classes?: number; method?: "quantile" | "equal"; colors?: ScaleName | string[] | Record<string, string>; format?: (n: number) => string }): {
+  colorFor(value: any): string | null; items: { color: string; label: string }[]; breaks?: number[]; colors: string[];
+};
+export function formatNumber(value: number, lang?: Language): string;
+export function escapeHtml(value: unknown): string;
+export function rowToHtml(row: Row): string;
+export class LegendControl implements IControl {
+  constructor(options?: { theme?: ThemeName });
+  onAdd(): HTMLElement;
+  onRemove(): void;
+  setTheme(theme: ThemeName): void;
+  set(key: string, section: { title?: string; items: { color: string; label: string }[]; shape?: "square" | "circle"; note?: string }): void;
+  delete(key: string): void;
+  readonly size: number;
+}
+export function createDataLayers(map: MapLibreMap, context: {
+  ready(): Promise<void>; colors(): ThemeColors; theme(): ThemeName; lang(): Language;
+}): any;
