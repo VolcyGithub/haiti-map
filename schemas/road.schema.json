@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/haiti-map/haiti-map/schemas/road.schema.json",
+  "title": "Collected road segment",
+  "description": "Properties of one GeoJSON LineString feature in data/custom/roads/*.geojson, used as routing input next to OSM. Coordinates are [longitude, latitude] in WGS84, in travel order when oneway is true.",
+  "type": "object",
+  "required": ["class", "collected_at", "source"],
+  "properties": {
+    "osm_way_id": { "type": "integer", "description": "Set when this corrects an existing OSM way." },
+    "name": { "type": "string" },
+    "class": { "enum": ["primary", "secondary", "tertiary", "residential", "track", "path", "footway"] },
+    "surface": { "enum": ["paved", "gravel", "dirt", "mud", "unknown"] },
+    "oneway": { "type": "boolean", "default": false },
+    "access": {
+      "type": "object",
+      "description": "Which vehicles can pass. Moto is separate because many roads are passable by moto but not car.",
+      "properties": {
+        "car": { "type": "boolean" },
+        "moto": { "type": "boolean" },
+        "foot": { "type": "boolean" }
+      }
+    },
+    "condition": { "enum": ["good", "fair", "poor", "impassable"], "description": "Current state. Re-survey after storms." },
+    "seasonal": { "type": "boolean", "description": "True when the road floods or closes in the rainy season." },
+    "collected_at": { "type": "string", "format": "date" },
+    "source": { "type": "string" },
+    "license": { "type": "string", "default": "ODbL-1.0" }
+  },
+  "additionalProperties": false
+}

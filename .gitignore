@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# Large geographic inputs and outputs: rebuild or download, never commit.
+data/
+tools/planetiler/planetiler.jar
+*.mbtiles
+*.pmtiles
+*.osm.pbf
+*.sqlite
+*.tmp

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/haiti-map/haiti-map/schemas/address.schema.json",
+  "title": "Collected address point",
+  "description": "Properties of one GeoJSON Point feature in data/custom/addresses/*.geojson. Coordinates are [longitude, latitude] in WGS84. Do not store names of residents or other personal data.",
+  "type": "object",
+  "required": ["commune", "collected_at", "source"],
+  "properties": {
+    "housenumber": { "type": "string", "description": "As written on the building or as known locally." },
+    "street": { "type": "string", "description": "Street name. Use the name already in OSM when one exists." },
+    "locality": { "type": "string", "description": "Neighbourhood, habitation or section communale. Many places are found this way rather than by street." },
+    "landmark": { "type": "string", "description": "Nearby landmark used in directions, e.g. 'face église St-Pierre'." },
+    "commune": { "type": "string" },
+    "department": { "type": "string" },
+    "plus_code": { "type": "string", "description": "Optional Open Location Code for places with no street address." },
+    "collected_at": { "type": "string", "format": "date" },
+    "source": { "type": "string", "description": "Who collected it and how, e.g. 'field-survey-2027-03'." },
+    "license": { "type": "string", "default": "ODbL-1.0" }
+  },
+  "additionalProperties": false
+}
