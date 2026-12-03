@@ -8,3 +8,4 @@ tools/planetiler/planetiler.jar
 *.osm.pbf
 *.sqlite
 *.tmp
+site/

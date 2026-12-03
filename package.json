@@ -47,7 +47,8 @@
     "verify": "node scripts/verify-map.mjs data/haiti.mbtiles dist/style.json && node scripts/verify-pmtiles.mjs data/haiti.mbtiles dist/haiti.pmtiles",
     "start": "node scripts/serve.mjs",
     "build:template": "node scripts/build-map-style.mjs data/haiti.mbtiles src/style-template.js --base={{base}} --pmtiles=haiti.pmtiles --module",
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --test \"test/*.test.mjs\"",
+    "build:site": "node scripts/build-site.mjs --url=https://volcygithub.github.io/haiti-map"
   },
   "peerDependencies": {
     "maplibre-gl": "^6.0.0"

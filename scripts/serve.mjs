@@ -22,7 +22,7 @@ const types = {
   ".png": "image/png",
 };
 // Only these top-level folders are served.
-const allowed = new Set(["demo", "dist", "src", "node_modules"]);
+const allowed = new Set(["demo", "dist", "site", "src", "node_modules"]);
 
 const server = createServer(async (request, response) => {
   try {
