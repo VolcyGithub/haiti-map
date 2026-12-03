@@ -4,7 +4,7 @@ A free vector map of Haiti (and the Dominican Republic) that any web, desktop or
 
 It packages OpenStreetMap data as ready-to-use [MapLibre](https://maplibre.org/) tiles, a style with French labels, the label fonts, and a local place-search index. Local developers get a real alternative to Google Maps.
 
-> **Status:** early (0.1.0, not yet published to npm). The package, the PMTiles map and the demo page work; there is no public tile host yet, so you host the map files yourself. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status:** early (0.1.0, not yet published to npm). **Live demo: https://volcygithub.github.io/haiti-map/** — the same address hosts the map files for free, so apps need no setup. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Use it
 
@@ -16,10 +16,7 @@ npm install haiti-map maplibre-gl
 import "maplibre-gl/dist/maplibre-gl.css";
 import { createHaitiMap } from "haiti-map";
 
-const haiti = createHaitiMap("map", {
-  baseUrl: "https://your-host.example/haiti-map", // where haiti.pmtiles, glyphs/ and search.json live
-  lang: "ht", // "fr" (default), "ht" or "en"
-});
+const haiti = createHaitiMap("map", { lang: "ht" }); // "fr" (default), "ht" or "en"
 
 const [place] = await haiti.search("okap"); // offline, ignores accents; "18.54, -72.33" works too
 haiti.showPlace(place);                     // fly there and mark it
@@ -27,13 +24,13 @@ haiti.setLanguage("fr");
 haiti.map;                                  // the MapLibre map, for everything else
 ```
 
-Any other option (`center`, `zoom`, `hash`, `maxBounds`, ...) goes straight to MapLibre. The package is about 14 kB; it holds the code and the style, not the map data.
+The map files load from the free public copy on GitHub Pages. To host your own copy (more traffic, or fully offline), pass `baseUrl`; see [docs/HOSTING.md](docs/HOSTING.md). Any other option (`center`, `zoom`, `hash`, `maxBounds`, ...) goes straight to MapLibre. The package is about 14 kB; it holds the code and the style, not the map data.
 
 | Export | What |
 |---|---|
-| `createHaitiMap(container, { baseUrl, lang, ...mapOptions })` | Map with `search`, `showPlace`, `clearPlace`, `setLanguage`, `loadSearch`, `remove`, `map`. |
-| `createStyle({ baseUrl, lang })` | Just the MapLibre style, for your own map setup. Call `registerPmtilesProtocol()` first. |
-| `createSearch({ baseUrl })` | Search without a map: works in Node, workers and servers (`haiti-map/search`). |
+| `createHaitiMap(container, { lang, baseUrl?, ...mapOptions })` | Map with `search`, `showPlace`, `clearPlace`, `setLanguage`, `loadSearch`, `remove`, `map`. |
+| `createStyle({ lang, baseUrl? })` | Just the MapLibre style, for your own map setup. Call `registerPmtilesProtocol()` first. |
+| `createSearch({ baseUrl? })` | Search without a map: works in Node, workers and servers (`haiti-map/search`). |
 | `searchIndex`, `prepareIndex`, `parseCoordinates`, `foldText` | The search building blocks. |
 | `HAITI_BOUNDS`, `LANGUAGES`, `labelExpression(lang)`, `setMapLanguage(map, lang)` | Helpers. |
 

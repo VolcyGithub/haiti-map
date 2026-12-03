@@ -84,3 +84,10 @@ test("real index finds well-known places", { skip: !existsSync(built) && "run np
   assert.match(searchIndex(real, "cap haitien")[0].name, /Cap-Haïtien/);
   assert.match(searchIndex(real, "petionville", { near: portAuPrince })[0].name, /Pétion-?ville/i);
 });
+
+test("createSearch defaults to the public search.json", async () => {
+  let requested;
+  const searcher = createSearch({ fetch: async (url) => ((requested = url), { ok: true, json: async () => fixture }) });
+  await searcher.load();
+  assert.equal(requested, "https://volcygithub.github.io/haiti-map/search.json");
+});

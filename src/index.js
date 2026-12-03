@@ -22,7 +22,8 @@ const HIGHLIGHT = "haiti-map-highlight";
  *
  * @param {string | HTMLElement} container  element or element id
  * @param {object} options
- * @param {string} options.baseUrl  where haiti.pmtiles, glyphs/ and search.json are hosted
+ * @param {string} [options.baseUrl]  where haiti.pmtiles, glyphs/ and search.json are hosted;
+ *   defaults to the free public copy (DEFAULT_BASE_URL)
  * @param {"fr"|"ht"|"en"} [options.lang="fr"]  label language
  * Any other option is passed to the MapLibre Map (center, zoom, hash, maxBounds, ...).
  */

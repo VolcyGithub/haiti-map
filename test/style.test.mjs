@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
-import { createStyle, applyLanguage, labelExpression, resolveBaseUrl, HAITI_BOUNDS, ARCHIVE_BOUNDS } from "../src/style.js";
+import { createStyle, applyLanguage, labelExpression, resolveBaseUrl, HAITI_BOUNDS, ARCHIVE_BOUNDS, DEFAULT_BASE_URL } from "../src/style.js";
 
 const labelLayers = (style) => style.layers.filter((l) => l.type === "symbol" && l.layout?.["text-field"]);
 
@@ -33,7 +33,6 @@ test("languages fall back in the right order", () => {
 });
 
 test("bad input gives clear errors", () => {
-  assert.throws(() => createStyle({}), /baseUrl is required/);
   assert.throws(() => createStyle({ baseUrl: "https://x.example", lang: "es" }), /Unknown language "es"/);
   assert.throws(() => resolveBaseUrl("relative/path"), TypeError, "relative URL needs a browser page");
 });
@@ -43,4 +42,9 @@ test("bounds cover Haiti", () => {
   for (const [lon, lat] of [[-72.3388, 18.5392], [-72.2, 19.76], [-74.12, 18.65]]) // Port-au-Prince, Cap-Haïtien, Jérémie
     assert.ok(lon > west && lon < east && lat > south && lat < north);
   assert.equal(ARCHIVE_BOUNDS.length, 4);
+});
+
+test("without baseUrl the public copy is used", () => {
+  assert.equal(DEFAULT_BASE_URL, "https://volcygithub.github.io/haiti-map");
+  assert.equal(createStyle().sources.offline.url, `pmtiles://${DEFAULT_BASE_URL}/haiti.pmtiles`);
 });

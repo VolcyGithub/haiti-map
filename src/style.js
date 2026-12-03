@@ -18,6 +18,9 @@ export const LANGUAGES = {
 
 const PLACEHOLDER = "{{base}}";
 
+/** The free public copy of the map files (GitHub Pages). Used when no baseUrl is given. */
+export const DEFAULT_BASE_URL = "https://volcygithub.github.io/haiti-map";
+
 function checkLanguage(lang) {
   if (!Object.hasOwn(LANGUAGES, lang))
     throw new Error(`Unknown language "${lang}". Use one of: ${Object.keys(LANGUAGES).join(", ")}.`);
@@ -30,8 +33,7 @@ export function labelExpression(lang = "fr") {
 }
 
 /** Turn a relative or absolute address into an absolute one, without a trailing slash. */
-export function resolveBaseUrl(baseUrl) {
-  if (!baseUrl) throw new Error("baseUrl is required: the address where haiti.pmtiles, glyphs/ and search.json are hosted.");
+export function resolveBaseUrl(baseUrl = DEFAULT_BASE_URL) {
   const absolute =
     typeof location !== "undefined" ? new URL(baseUrl, location.href).href : new URL(baseUrl).href;
   return absolute.replace(/\/+$/, "");
@@ -40,10 +42,11 @@ export function resolveBaseUrl(baseUrl) {
 /**
  * Build a MapLibre style object.
  * @param {object} options
- * @param {string} options.baseUrl  where haiti.pmtiles and glyphs/ are hosted (relative URLs allowed in a browser)
+ * @param {string} [options.baseUrl]  where haiti.pmtiles and glyphs/ are hosted (relative URLs allowed
+ *   in a browser). Defaults to the free public copy, DEFAULT_BASE_URL.
  * @param {"fr"|"ht"|"en"} [options.lang="fr"]
  */
-export function createStyle({ baseUrl, lang = "fr" } = {}) {
+export function createStyle({ baseUrl = DEFAULT_BASE_URL, lang = "fr" } = {}) {
   checkLanguage(lang);
   const base = resolveBaseUrl(baseUrl);
   const style = JSON.parse(JSON.stringify(template).split(PLACEHOLDER).join(base));

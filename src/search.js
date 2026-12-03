@@ -1,4 +1,5 @@
 // Offline place search. No map or DOM needed: works in browsers, workers and Node.
+import { DEFAULT_BASE_URL } from "./style.js";
 
 const SUPPORTED_SCHEMA = 2;
 
@@ -83,12 +84,12 @@ function publicPlace({ _folded, _words, ...place }) {
 
 /**
  * Create a searcher that downloads search.json the first time it is needed.
- * @param {{baseUrl?: string, url?: string, fetch?: typeof fetch}} options
- *   `url` is the full address of search.json; otherwise `${baseUrl}/search.json`.
+ * @param {{baseUrl?: string, url?: string, fetch?: typeof fetch}} [options]
+ *   `url` is the full address of search.json; otherwise `${baseUrl}/search.json`, with
+ *   baseUrl defaulting to the free public copy.
  */
-export function createSearch({ baseUrl, url, fetch: fetchImpl = globalThis.fetch } = {}) {
-  const address = url ?? (baseUrl ? `${baseUrl.replace(/\/+$/, "")}/search.json` : null);
-  if (!address) throw new Error("createSearch needs baseUrl or url.");
+export function createSearch({ baseUrl = DEFAULT_BASE_URL, url, fetch: fetchImpl = globalThis.fetch } = {}) {
+  const address = url ?? `${baseUrl.replace(/\/+$/, "")}/search.json`;
   let index = null;
   let loading = null;
 

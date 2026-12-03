@@ -46,8 +46,9 @@ export interface PreparedPlace extends Place {
 }
 
 export interface HaitiMapOptions extends Omit<MapOptions, "container" | "style"> {
-  /** Where haiti.pmtiles, glyphs/ and search.json are hosted. Relative URLs are allowed in a browser. */
-  baseUrl: string;
+  /** Where haiti.pmtiles, glyphs/ and search.json are hosted. Relative URLs are allowed in a browser.
+   * Defaults to the free public copy, DEFAULT_BASE_URL. */
+  baseUrl?: string;
   /** Label language (default "fr"). */
   lang?: Language;
 }
@@ -66,15 +67,16 @@ export interface HaitiMap {
   remove(): void;
 }
 
-export function createHaitiMap(container: string | HTMLElement, options: HaitiMapOptions): HaitiMap;
+export function createHaitiMap(container: string | HTMLElement, options?: HaitiMapOptions): HaitiMap;
+export const DEFAULT_BASE_URL: string;
 export function registerPmtilesProtocol(): void;
 
 export const HAITI_BOUNDS: Bounds;
 export const ARCHIVE_BOUNDS: [number, number, number, number];
 export const LANGUAGES: Record<Language, string[]>;
 export function labelExpression(lang?: Language): ExpressionSpecification;
-export function resolveBaseUrl(baseUrl: string): string;
-export function createStyle(options: { baseUrl: string; lang?: Language }): StyleSpecification;
+export function resolveBaseUrl(baseUrl?: string): string;
+export function createStyle(options?: { baseUrl?: string; lang?: Language }): StyleSpecification;
 export function applyLanguage(style: StyleSpecification, lang: Language): StyleSpecification;
 export function setMapLanguage(map: MapLibreMap, lang: Language): void;
 
@@ -82,4 +84,4 @@ export function foldText(text: string): string;
 export function parseCoordinates(text: string): { lat: number; lon: number } | null;
 export function prepareIndex(data: SearchIndexFile): PreparedPlace[];
 export function searchIndex(index: PreparedPlace[], query: string, options?: SearchOptions): Place[];
-export function createSearch(options: { baseUrl?: string; url?: string; fetch?: typeof fetch }): Searcher;
+export function createSearch(options?: { baseUrl?: string; url?: string; fetch?: typeof fetch }): Searcher;

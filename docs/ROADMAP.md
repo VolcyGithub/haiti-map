@@ -6,7 +6,7 @@
 4. ✅ **Languages.** `fr`, `ht` (Kreyòl, from OSM `name:ht`) and `en`, switchable at runtime in the demo. Missing Kreyòl names fall back to French; add them in OSM.
 5. **Boundaries.** Departments, arrondissements and communes as an optional layer.
 6. ✅ **Demo page.** One HTML page showing the map, search and language switch.
-7. **Public hosting + publish.** Host `dist/` (PMTiles, glyphs, search.json) somewhere free and public, use it as the default `baseUrl`, and publish the package to npm. Also offer the files as a downloadable offline bundle.
+7. ✅ **Public hosting** (GitHub Pages, default `baseUrl`). Still to do: **publish to npm**. Host `dist/` (PMTiles, glyphs, search.json) somewhere free and public, use it as the default `baseUrl`, and publish the package to npm. Also offer the files as a downloadable offline bundle.
 8. **Automatic rebuilds.** A monthly GitHub Action that downloads a fresh OSM extract and publishes new tiles.
 9. **Light theme.** The current style is dark; add a light one for public-facing apps.
 
