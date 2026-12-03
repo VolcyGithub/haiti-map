@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>haiti-map example: Range: real distance around points</title>
+    <link rel="stylesheet" href="../../vendor/maplibre-gl/maplibre-gl.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "haiti-map": "../../lib/index.js",
+          "maplibre-gl": "../../vendor/maplibre-gl/maplibre-gl.mjs",
+          "pmtiles": "../../vendor/pmtiles.js",
+          "fflate": "../../vendor/fflate.js"
+        }
+      }
+    </script>
+    <style>
+      html, body, #map { margin: 0; height: 100%; }
+      body { font-family: system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script type="module" data-example>
+      import { createHaitiMap } from "haiti-map";
+
+      const haiti = createHaitiMap("map", { center: [-72.4, 18.5], zoom: 9.2 });
+
+      // A 5 km circle (measured on the ground) around each hospital & clinic
+      await haiti.addData("coverage", "data/hospitals.json", { as: "range", radius: 5000, popup: true });
+    </script>
+  </body>
+</html>

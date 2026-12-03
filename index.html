@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>haiti-map · demo</title>
+    <link rel="stylesheet" href="./vendor/maplibre-gl/maplibre-gl.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "haiti-map": "./lib/index.js",
+          "maplibre-gl": "./vendor/maplibre-gl/maplibre-gl.mjs",
+          "pmtiles": "./vendor/pmtiles.js",
+          "fflate": "./vendor/fflate.js"
+        }
+      }
+    </script>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      html, body { margin: 0; height: 100%; }
+      #map { position: absolute; inset: 0; }
+      /* Demo settings panel (not part of the package). */
+      .settings {
+        position: absolute; right: 10px; bottom: 34px; z-index: 2; width: 220px;
+        background: #fff; color: #1f2a30; border-radius: 8px; box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+        font-size: 13px; padding: 10px 12px; display: grid; gap: 8px;
+      }
+      .settings.dark { background: #222e33; color: #e4ebe9; }
+      .settings h2 { font-size: 13px; margin: 0; }
+      .settings label { display: grid; gap: 3px; }
+      .settings select, .settings button { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid #c9d0d4; background: inherit; color: inherit; }
+      .settings button { cursor: pointer; }
+      .settings details summary { cursor: pointer; }
+      #area-info { font-size: 12px; min-height: 1.2em; }
+      #area-info:empty::before { content: "Click an area for its name."; opacity: 0.6; }
+      #data-info { font-size: 12px; opacity: 0.75; }
+      #data-info:empty { display: none; }
+      .settings a { color: inherit; }
+      @media (max-width: 640px) { .settings { width: auto; left: 10px; } .settings details:not([open]) ~ * { display: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="map" role="region" aria-label="Map of Haiti"></div>
+    <form class="settings" id="settings" aria-label="Map settings">
+      <details open>
+        <summary><strong>haiti-map</strong> demo</summary>
+      </details>
+      <label>Theme
+        <select name="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="gray">Gray (for data)</option></select>
+      </label>
+      <label>Labels
+        <select name="lang"><option value="fr">Français</option><option value="ht">Kreyòl</option><option value="en">English</option></select>
+      </label>
+      <label>View
+        <select name="view">
+          <option value="full">Full map</option>
+          <option value="minimal">Minimal</option>
+          <option value="departments">Departments</option>
+          <option value="arrondissements">Arrondissements</option>
+          <option value="communes">Communes</option>
+        </select>
+      </label>
+      <button type="button" id="color-communes">Color communes by department</button>
+      <label>Your data (example)
+        <select name="data">
+          <option value="">None</option>
+          <option value="clusters">Hospitals &amp; clinics: clusters</option>
+          <option value="heatmap">Schools: heatmap</option>
+          <option value="range">5 km around hospitals: range</option>
+          <option value="choropleth">Hospitals per commune: colors</option>
+        </select>
+      </label>
+      <div id="data-info" role="status"></div>
+      <div id="area-info" role="status"></div>
+      <a href="https://volcygithub.github.io/haiti-map/docs/">Documentation &amp; API</a>
+      <a href="https://github.com/VolcyGithub/haiti-map">Code on GitHub</a>
+    </form>
+
+    <script type="module">
+      // Uses only the haiti-map package API. The search box is the package's optional control.
+      import { NavigationControl, ScaleControl } from "maplibre-gl";
+      import { createHaitiMap } from "haiti-map";
+
+      const form = document.getElementById("settings");
+      const saved = JSON.parse(localStorage.getItem("haiti-map:demo") || "{}");
+      for (const [name, value] of Object.entries(saved)) if (form.elements[name]) form.elements[name].value = value;
+
+      const VIEWS = {
+        full: "full",
+        minimal: "minimal",
+        departments: { preset: "boundaries", areas: ["department"] },
+        arrondissements: { preset: "boundaries", areas: ["department", "arrondissement"] },
+        communes: { preset: "boundaries", areas: ["department", "commune"], places: true },
+      };
+
+      const MAP_FILES = "."; // where haiti.pmtiles, glyphs/, search.json and areas.json are hosted
+      const haiti = createHaitiMap("map", {
+        baseUrl: MAP_FILES,
+        theme: form.elements.theme.value,
+        lang: form.elements.lang.value,
+        show: VIEWS[form.elements.view.value],
+        searchControl: true,
+        hash: true,
+        attributionControl: { compact: innerWidth < 640 },
+      });
+      haiti.map.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
+      haiti.map.addControl(new ScaleControl(), "bottom-left");
+
+      const info = document.getElementById("area-info");
+      haiti.onAreaClick((area) => {
+        info.textContent = [area.name, area.arrondissement && `arr. ${area.arrondissement}`, area.department && `dép. ${area.department}`,
+          area.value !== undefined && `${area.value} hospital(s) & clinic(s)`]
+          .filter(Boolean).join(" · ");
+        haiti.highlightArea(area.level, area.id, { fit: false });
+      });
+
+      function paint() {
+        form.classList.toggle("dark", form.elements.theme.value === "dark");
+        document.documentElement.style.colorScheme = form.elements.theme.value === "dark" ? "dark" : "light";
+      }
+      paint();
+
+      form.addEventListener("change", (event) => {
+        const { name, value } = event.target;
+        if (name === "theme") { haiti.setTheme(value); paint(); }
+        if (name === "lang") { haiti.setLanguage(value); document.documentElement.lang = value; }
+        if (name === "view") { haiti.setShow(VIEWS[value]); haiti.clearAreaColors(); haiti.clearHighlight(); info.textContent = ""; }
+        if (name === "data") showData(value);
+        localStorage.setItem("haiti-map:demo", JSON.stringify(Object.fromEntries(new FormData(form))));
+      });
+
+      // Example of setAreaColors with real data: each commune takes its department's color.
+      const PALETTE = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948", "#b07aa1", "#ff9da7", "#9c755f", "#bab0ac"];
+      document.getElementById("color-communes").addEventListener("click", async () => {
+        form.elements.view.value = "communes";
+        haiti.setShow(VIEWS.communes);
+        const departments = (await haiti.getAreas("department")).map((d) => d.name).sort();
+        const communes = await haiti.getAreas("commune");
+        const colors = Object.fromEntries(communes.map((c) => [c.id, PALETTE[departments.indexOf(c.department) % PALETTE.length]]));
+        await haiti.setAreaColors("commune", colors);
+        haiti.map.fitBounds([[-74.5, 17.95], [-71.6, 20.1]], { padding: 20 });
+      });
+
+      // ---- Your data: real OpenStreetMap places, as a developer's API would return them ----
+      // Named hospitals, clinics and schools come from the map's own search index (OSM).
+      // It also covers the Dominican Republic, so getAreaAt keeps only places in Haiti
+      // and tells each place's commune.
+      let osm = null;
+      const places = {};
+      function osmPlaces(kind) {
+        places[kind] ??= (async () => {
+          osm ??= fetch(`${MAP_FILES}/search.json`).then((response) => response.json());
+          const { fields, rows } = await osm;
+          const [name, k, lon, lat] = ["name", "kind", "lon", "lat"].map((field) => fields.indexOf(field));
+          const list = [];
+          for (const row of rows) {
+            if (row[k] !== kind) continue;
+            const commune = await haiti.getAreaAt("commune", row[lon], row[lat]);
+            if (commune) list.push({ name: row[name], lat: row[lat], lon: row[lon], commune: commune.name, department: commune.department });
+          }
+          return list; // plain JSON rows, like most APIs return
+        })();
+        return places[kind];
+      }
+
+      const dataInfo = document.getElementById("data-info");
+      let showing = 0;
+      async function showData(example) {
+        const run = ++showing;
+        for (const id of ["hospitals", "schools", "range"]) haiti.removeData(id);
+        haiti.clearAreaColors();
+        dataInfo.textContent = example ? "Loading OpenStreetMap places…" : "";
+        if (!example) return;
+        try {
+          let text;
+          if (example === "clusters") {
+            const set = await haiti.addData("hospitals", () => osmPlaces("hospital"), { as: "clusters", popup: true });
+            text = `${set.count} named hospitals & clinics. Click a cluster to zoom in, a point for details.`;
+          } else if (example === "heatmap") {
+            const set = await haiti.addData("schools", () => osmPlaces("school"), { as: "heatmap", popup: true });
+            text = `${set.count} named schools. Zoom in past 13 to see each one.`;
+          } else if (example === "range") {
+            const set = await haiti.addData("range", () => osmPlaces("hospital"), { as: "range", radius: 5000, popup: true });
+            text = `5 km (real distance) around ${set.count} hospitals & clinics.`;
+          } else if (example === "choropleth") {
+            form.elements.view.value = "communes";
+            haiti.setShow(VIEWS.communes);
+            const result = await haiti.colorAreasBy("commune", await osmPlaces("hospital"), {
+              key: "commune", legend: { title: "Hospitals & clinics (OSM)" },
+            });
+            text = `${result.matched} communes have at least one. Click one for its count.`;
+          }
+          if (run === showing) dataInfo.textContent = `${text} Data: OpenStreetMap.`;
+        } catch (error) {
+          if (run === showing) dataInfo.textContent = `Could not load: ${error.message}`;
+        }
+      }
+      if (form.elements.data.value) showData(form.elements.data.value);
+
+      window.haiti = haiti; // handy for experimenting in the console
+    </script>
+  </body>
+</html>

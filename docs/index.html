@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="fr" data-copy="Copier" data-copied="Copié" data-copy-label="Copier le code">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>haiti-map · Documentation &amp; API</title>
+    <link rel="alternate" hreflang="fr" href="./" />
+    <link rel="alternate" hreflang="ht" href="ht/" />
+    <link rel="alternate" hreflang="en" href="en/" />
+    <meta name="description" content="Carte vectorielle gratuite d'Haïti pour vos applications : thèmes, départements et communes, vos données en points, groupes, cartes de chaleur et communes colorées, recherche hors ligne. Sans clé d'API." />
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Aller au contenu</a>
+    <header class="top">
+      <a class="brand" href="#top">haiti-map <span>docs · 0.1.1</span></a>
+      <nav aria-label="Site">
+        <a href="../">Démo</a>
+        <a class="hide-sm" href="#reference">Référence de l'API</a>
+        <a href="https://github.com/VolcyGithub/haiti-map">GitHub</a>
+      </nav>
+      <div class="langs" role="group" aria-label="Langue">
+        <span aria-current="page" title="Français">FR</span>
+        <a href="ht/" hreflang="ht" lang="ht" title="Kreyòl ayisyen">KR</a>
+        <a href="en/" hreflang="en" lang="en" title="English">EN</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="toc" aria-label="Sommaire">
+        <details open id="toc">
+          <summary>Sommaire</summary>
+          <h2>Démarrer</h2>
+          <ul>
+            <li><a href="#start">Premiers pas</a></li>
+            <li><a href="#how">Comment ça marche</a></li>
+          </ul>
+          <h2>Guides</h2>
+          <ul>
+            <li><a href="#themes">Thèmes et couleurs</a></li>
+            <li><a href="#show">Choisir ce qui s'affiche</a></li>
+            <li><a href="#areas">Départements et communes</a></li>
+            <li><a href="#labels">Libellés</a></li>
+            <li><a href="#search">Recherche</a></li>
+          </ul>
+          <h2>Vos données</h2>
+          <ul>
+            <li><a href="#data">Ajouter des données</a></li>
+            <li><a href="#data-inputs">Formats de données</a></li>
+            <li><a href="#clusters">Groupes de points</a></li>
+            <li><a href="#heatmap">Carte de chaleur</a></li>
+            <li><a href="#range">Rayon</a></li>
+            <li><a href="#color-by">Couleur selon un champ</a></li>
+            <li><a href="#choropleth">Colorer les communes</a></li>
+            <li><a href="#clicks">Clics, bulles, temps réel</a></li>
+          </ul>
+          <h2>Référence de l'API</h2>
+          <ul>
+            <li><a href="#reference">createHaitiMap</a></li>
+            <li><a href="#ref-appearance">Apparence</a></li>
+            <li><a href="#ref-areas">Zones</a></li>
+            <li><a href="#ref-data">Données</a></li>
+            <li><a href="#ref-search">Recherche</a></li>
+            <li><a href="#ref-types">Types et couleurs</a></li>
+            <li><a href="#ref-helpers">Autres exports</a></li>
+          </ul>
+          <h2>Plus</h2>
+          <ul>
+            <li><a href="#hosting">Hébergement et hors ligne</a></li>
+            <li><a href="#licenses">Licences</a></li>
+          </ul>
+        </details>
+      </aside>
+
+      <main id="content">
+        <section id="top">
+          <h1>Une carte d'Haïti gratuite pour vos applications</h1>
+          <p class="lead">Une carte vectorielle tirée d'OpenStreetMap, prête pour <a href="https://maplibre.org/">MapLibre</a> : des thèmes que vous pouvez recolorer, des départements et communes à colorer et à cliquer, vos propres données en points, groupes, cartes de chaleur et communes colorées, et une recherche de lieux qui marche hors ligne.</p>
+          <ul class="facts">
+            <li><strong>Sans clé d'API</strong>Pas de compte, pas de facture, pas de compteur.</li>
+            <li><strong>Hors ligne</strong>Hébergez les fichiers sur votre serveur ou sur l'appareil.</li>
+            <li><strong>Français, kreyòl, anglais</strong>Les libellés changent pendant que la carte tourne.</li>
+            <li><strong>Ouvert</strong>Code MIT ; données OpenStreetMap (ODbL).</li>
+          </ul>
+          <figure class="example alone">
+            <img src="img/basic.webp" alt="Carte d'Haïti au thème clair, avec départements, villes et routes" width="1200" height="720" />
+            <figcaption><span>La carte par défaut : <code>createHaitiMap("map")</code></span><a href="examples/basic.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+        </section>
+
+        <section id="start">
+          <h2>Premiers pas</h2>
+          <h3>Dans une page, sans installation</h3>
+          <p>La carte, la bibliothèque et MapLibre sont servies par le site public. Collez ceci dans un fichier HTML et ouvrez-le :</p>
+          <pre class="code"><code class="language-html">&lt;link rel="stylesheet" href="https://volcygithub.github.io/haiti-map/vendor/maplibre-gl/maplibre-gl.css" /&gt;
+&lt;script type="importmap"&gt;
+  {
+    "imports": {
+      "haiti-map": "https://volcygithub.github.io/haiti-map/lib/index.js",
+      "maplibre-gl": "https://volcygithub.github.io/haiti-map/vendor/maplibre-gl/maplibre-gl.mjs",
+      "pmtiles": "https://volcygithub.github.io/haiti-map/vendor/pmtiles.js",
+      "fflate": "https://volcygithub.github.io/haiti-map/vendor/fflate.js"
+    }
+  }
+&lt;/script&gt;
+
+&lt;div id="map" style="height: 500px"&gt;&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import { createHaitiMap } from "haiti-map";
+  const haiti = createHaitiMap("map");
+&lt;/script&gt;</code></pre>
+          <p class="note">Cette méthode charge toujours la dernière version : idéal pour essayer et pour les prototypes. Pour une application en production, installez-la (ci-dessous) : les mises à jour se feront quand vous le déciderez.</p>
+
+          <h3>Avec npm et un bundler (Vite, webpack, Next.js…)</h3>
+          <p>Le paquet est sur npm (<a href="https://www.npmjs.com/package/haiti-map">haiti-map</a>) :</p>
+          <pre class="code"><code class="language-bash">npm install maplibre-gl haiti-map</code></pre>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> <span class="t-s">&quot;maplibre-gl/dist/maplibre-gl.css&quot;</span>;
+<span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>); <span class="t-c">// l'id d'une div qui a une hauteur, ou l'élément lui-même</span></code></pre>
+          <p>Vous obtenez seulement la carte : pas de boîte de recherche, de boutons ni de légende, sauf si vous les demandez. Les types TypeScript sont inclus.</p>
+          <p>Toutes les options de MapLibre marchent aussi (<code>center</code>, <code>zoom</code>, <code>hash</code>, <code>maxBounds</code>…), et <code>haiti.map</code> est la carte MapLibre pour tout le reste : vos propres couches, marqueurs, événements.</p>
+        </section>
+
+        <section id="how">
+          <h3>Comment ça marche</h3>
+          <p>Tout le pays tient dans un seul fichier, <code>haiti.pmtiles</code> (environ 74 Mo). Le navigateur ne télécharge que les petits morceaux nécessaires à la vue à l'écran, par de simples requêtes HTTP partielles (<em>range requests</em>) : n'importe quel hébergement statique convient, sans serveur de tuiles. Les zones (175 Ko) et l'index de recherche (1,7 Mo) ne se téléchargent qu'à la première utilisation. Par défaut, tout vient de la copie publique gratuite ; passez <code>baseUrl</code> pour utiliser la vôtre (voir <a href="#hosting">Hébergement</a>).</p>
+        </section>
+
+        <section id="themes">
+          <h2>Thèmes et couleurs</h2>
+          <p>Trois thèmes : <code>light</code> (clair, par défaut), <code>dark</code> (sombre) et <code>gray</code> (gris), une carte discrète pour les applications qui affichent leurs propres données par-dessus. Changez n'importe quelle couleur pour suivre votre charte graphique. Vos données, la boîte de recherche et les légendes suivent le thème.</p>
+          <div class="pair">
+            <figure class="example">
+              <img src="img/theme-dark.webp" alt="Carte d'Haïti au thème sombre" width="1200" height="720" loading="lazy" />
+              <figcaption><code>theme: "dark"</code><a href="examples/theme-dark.html">En direct</a></figcaption>
+            </figure>
+            <figure class="example">
+              <img src="img/custom-colors.webp" alt="Carte d'Haïti avec une mer bleu foncé, des terres pâles et des routes rouges" width="1200" height="720" loading="lazy" />
+              <figcaption>Vos couleurs (code ci-dessous)<a href="examples/custom-colors.html">En direct</a></figcaption>
+            </figure>
+          </div>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, {
+  theme: <span class="t-s">&quot;gray&quot;</span>,
+  colors: { water: <span class="t-s">&quot;#1d3557&quot;</span>, land: <span class="t-s">&quot;#f1faee&quot;</span>, roads: <span class="t-s">&quot;#e63946&quot;</span>, labels: <span class="t-s">&quot;#1d3557&quot;</span> },
+});</code></pre>
+          <p>Changez-les pendant que la carte tourne ; vos propres couches restent :</p>
+          <pre class="code"><code class="language-js">haiti.<span class="t-f">setTheme</span>(<span class="t-s">&quot;dark&quot;</span>);
+haiti.<span class="t-f">setTheme</span>(<span class="t-s">&quot;light&quot;</span>, { accent: <span class="t-s">&quot;#0077b6&quot;</span> }); <span class="t-c">// ces couleurs remplacent les précédentes</span>
+haiti.<span class="t-f">setColors</span>({ water: <span class="t-s">&quot;#a9d6e5&quot;</span> });</code></pre>
+          <p>Des raccourcis règlent un groupe de couleurs d'un coup : <code>roads</code>, <code>labels</code>, <code>boundaries</code>, <code>pois</code>, <code>landcover</code>. Tous les noms de couleurs sont dans la liste des <a href="#ref-tokens">couleurs</a>.</p>
+        </section>
+
+        <section id="show">
+          <h2>Choisir ce qui s'affiche</h2>
+          <p>Partez d'un préréglage, <code>full</code> (tout, par défaut), <code>minimal</code> ou <code>boundaries</code> (limites), puis ajustez. Par exemple, seulement les départements :</p>
+          <figure class="example">
+            <img src="img/departments.webp" alt="Haïti avec ses dix départements colorés et nommés, sans routes" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Départements seulement</span><a href="examples/departments.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, {
+  show: { preset: <span class="t-s">&quot;boundaries&quot;</span>, areas: [<span class="t-s">&quot;department&quot;</span>] },
+});</code></pre>
+          <pre class="code"><code class="language-js"><span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, {
+  show: {
+    preset: <span class="t-s">&quot;minimal&quot;</span>,
+    roads: <span class="t-k">true</span>,
+    buildings: <span class="t-s">&quot;3d&quot;</span>,                      <span class="t-c">// true ou &quot;2d&quot;, &quot;3d&quot;, false</span>
+    pois: [<span class="t-s">&quot;health&quot;</span>, <span class="t-s">&quot;education&quot;</span>],        <span class="t-c">// true, false, ou des catégories</span>
+    boundaries: [<span class="t-s">&quot;department&quot;</span>, <span class="t-s">&quot;commune&quot;</span>],
+    areas: [<span class="t-s">&quot;commune&quot;</span>],                   <span class="t-c">// zones nommées à colorer et cliquer</span>
+  },
+});
+
+haiti.<span class="t-f">setShow</span>(<span class="t-s">&quot;full&quot;</span>); <span class="t-c">// à changer quand vous voulez</span></code></pre>
+          <p>Tous les choix sont dans le tableau des <a href="#ref-show">options d'affichage</a>.</p>
+        </section>
+
+        <section id="areas">
+          <h2>Départements, arrondissements et communes</h2>
+          <p>10 départements, 42 arrondissements et 140 communes, avec des noms propres (accents compris) et leurs parents. Affichez-les, mettez-en un en évidence, réagissez aux clics, ou remplissez-les de vos couleurs.</p>
+          <figure class="example">
+            <img src="img/communes.webp" alt="Communes du sud d'Haïti, la commune de Jacmel mise en évidence" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Communes, Jacmel mise en évidence</span><a href="examples/communes.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js">
+<span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, {
+  show: { preset: <span class="t-s">&quot;boundaries&quot;</span>, areas: [<span class="t-s">&quot;department&quot;</span>, <span class="t-s">&quot;commune&quot;</span>], places: <span class="t-k">true</span> },
+  center: [-<span class="t-n">72.45</span>, <span class="t-n">18.35</span>],
+  zoom: <span class="t-n">8.6</span>,
+});
+
+<span class="t-k">await</span> haiti.<span class="t-f">highlightArea</span>(<span class="t-s">&quot;commune&quot;</span>, <span class="t-s">&quot;Jacmel&quot;</span>, { fit: <span class="t-k">false</span> }); <span class="t-c">// fit: true zoome dessus</span>
+
+haiti.<span class="t-f">onAreaClick</span>((area) =&gt; {
+  console.<span class="t-f">log</span>(area.name, area.arrondissement, area.department);
+});</code></pre>
+          <pre class="code"><code class="language-js"><span class="t-k">const</span> communes = <span class="t-k">await</span> haiti.<span class="t-f">getAreas</span>(<span class="t-s">&quot;commune&quot;</span>);             <span class="t-c">// [{ id, name, arrondissement, department, bounds }, …]</span>
+<span class="t-k">const</span> area = <span class="t-k">await</span> haiti.<span class="t-f">getArea</span>(<span class="t-s">&quot;department&quot;</span>, <span class="t-s">&quot;grand anse&quot;</span>); <span class="t-c">// accents et majuscules ignorés</span>
+<span class="t-k">const</span> ici = <span class="t-k">await</span> haiti.<span class="t-f">getAreaAt</span>(<span class="t-s">&quot;commune&quot;</span>, -<span class="t-n">72.53</span>, <span class="t-n">18.23</span>);  <span class="t-c">// la commune à un point : Jacmel</span>
+
+<span class="t-k">await</span> haiti.<span class="t-f">setAreaColors</span>(<span class="t-s">&quot;commune&quot;</span>, { <span class="t-s">&quot;Jacmel&quot;</span>: <span class="t-s">&quot;#c0392b&quot;</span>, <span class="t-s">&quot;commune:delmas&quot;</span>: <span class="t-s">&quot;#2980b9&quot;</span> });</code></pre>
+          <p>Chaque zone a un <code>id</code> stable comme <code>commune:cap-haitien</code>. Pour colorer les zones à partir d'un tableau de chiffres, utilisez <a href="#choropleth"><code>colorAreasBy</code></a>.</p>
+        </section>
+
+        <section id="labels">
+          <h2>Libellés</h2>
+          <p>Français (par défaut), kreyòl ou anglais. Un nom absent dans une langue est remplacé par le nom français, puis par le nom local. Les noms en kreyòl viennent d'OpenStreetMap (<code>name:ht</code>) : ajoutez-les là-bas et ils apparaîtront à la prochaine mise à jour de la carte.</p>
+          <figure class="example">
+            <img src="img/labels-kreyol.webp" alt="Région de Port-au-Prince avec les libellés en kreyòl" width="1200" height="720" loading="lazy" />
+            <figcaption><span><code>lang: "ht"</code></span><a href="examples/labels-kreyol.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, { lang: <span class="t-s">&quot;ht&quot;</span>, center: [-<span class="t-n">72.3</span>, <span class="t-n">18.55</span>], zoom: <span class="t-n">10</span> });</code></pre>
+          <pre class="code"><code class="language-js">haiti.<span class="t-f">setLanguage</span>(<span class="t-s">&quot;en&quot;</span>);</code></pre>
+        </section>
+
+        <section id="search">
+          <h2>Recherche</h2>
+          <p>Environ 109 000 lieux, rues et points d'intérêt, cherchés dans le navigateur : sans serveur, et ça marche hors ligne une fois chargé. La recherche ignore les accents et les majuscules et connaît d'autres orthographes (<code>okap</code>, <code>potoprens</code>, <code>jakmèl</code>) ; des coordonnées comme <code>18.54, -72.33</code> marchent aussi. Les résultats proches de la vue actuelle passent en premier.</p>
+          <figure class="example">
+            <img src="img/search.webp" alt="Cap-Haïtien avec un marqueur, trouvé en cherchant okap, et la boîte de recherche en haut à gauche" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Recherche de « okap », avec la boîte de recherche optionnelle</span><a href="examples/search.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, { searchControl: <span class="t-k">true</span> }); <span class="t-c">// la boîte est optionnelle</span>
+
+<span class="t-c">// Recherche hors ligne : accents, majuscules et autres orthographes sont ignorés (&quot;okap&quot; = Cap-Haïtien)</span>
+<span class="t-k">const</span> [place] = <span class="t-k">await</span> haiti.<span class="t-f">search</span>(<span class="t-s">&quot;okap&quot;</span>);
+haiti.<span class="t-f">showPlace</span>(place, { zoom: <span class="t-n">13</span>, animate: <span class="t-k">false</span> });</code></pre>
+          <p>La boîte de recherche est optionnelle et se personnalise avec des variables CSS (<code>--hm-bg</code>, <code>--hm-text</code>, <code>--hm-accent</code>, <code>--hm-radius</code>, <code>--hm-width</code>, <code>--hm-font</code>…). Pour chercher sans carte (Node, un worker, un serveur), utilisez <a href="#ref-search"><code>createSearch</code></a>.</p>
+        </section>
+
+        <section id="data">
+          <h2>Mettre vos données sur la carte</h2>
+          <p>Donnez à <code>addData</code> un identifiant, vos données sous la forme que vous avez, et la façon de les dessiner. Elle trouve les coordonnées, dessine les points, lignes ou zones sous les noms de lieux, et les garde quand vous changez le thème ou l'affichage.</p>
+          <figure class="example">
+            <img src="img/points-csv.webp" alt="Hôpitaux et cliniques du Sud-Est en points nommés sur une carte grise" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Points d'un fichier CSV, avec noms et bulles d'information</span><a href="examples/points-csv.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, { theme: <span class="t-s">&quot;gray&quot;</span> });
+
+<span class="t-c">// name,lat,lon,commune — 73 hôpitaux et cliniques du Sud-Est (OpenStreetMap)</span>
+<span class="t-k">const</span> clinics = <span class="t-k">await</span> haiti.<span class="t-f">addData</span>(<span class="t-s">&quot;clinics&quot;</span>, <span class="t-s">&quot;data/hospitals-sud-est.csv&quot;</span>, {
+  label: <span class="t-s">&quot;name&quot;</span>,
+  popup: <span class="t-k">true</span>,   <span class="t-c">// clic sur un point : ses champs dans un tableau</span>
+  fit: <span class="t-k">true</span>,     <span class="t-c">// zoomer sur les données</span>
+});
+console.<span class="t-f">log</span>(clinics.count, <span class="t-s">&quot;points ;&quot;</span>, clinics.skipped, <span class="t-s">&quot;lignes sans coordonnées&quot;</span>);</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col"><code>as</code></th><th scope="col">Dessine</th></tr></thead>
+              <tbody>
+                <tr><td><code>"auto"</code></td><td>Par défaut. Points, lignes ou zones selon la géométrie ; groupes au-delà de 2 000 points.</td></tr>
+                <tr><td><code>"points"</code></td><td>Des points : <code>color</code>, <code>colorBy</code>, <code>size</code>, <code>sizeBy</code>, <code>label</code>.</td></tr>
+                <tr><td><code>"clusters"</code></td><td>Les points proches regroupés avec leur nombre ; un clic sur un groupe zoome dessus.</td></tr>
+                <tr><td><code>"heatmap"</code></td><td>Carte de chaleur (densité) ; devient des points à partir du zoom 13. <code>weight</code>, <code>colors</code>.</td></tr>
+                <tr><td><code>"range"</code></td><td>Un cercle de <code>radius</code> mètres, mesuré au sol, autour de chaque point.</td></tr>
+                <tr><td><code>"lines"</code></td><td>Routes et traces (GeoJSON, GPX, KML) : <code>color</code>, <code>width</code>.</td></tr>
+                <tr><td><code>"areas"</code></td><td>Zones et polygones, remplis et entourés.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="data-inputs">
+          <h3>Formats de données</h3>
+          <p>Passez les données elles-mêmes, une URL, une Promise, ou une fonction qui renvoie l'un de ceux-ci.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Vous avez</th><th scope="col">Passez</th></tr></thead>
+              <tbody>
+                <tr><td>Des lignes venant d'une API</td><td><code>[{ name, lat, lon }, …]</code>. Les champs de coordonnées sont trouvés : <code>lat</code>/<code>lon</code>, <code>latitude</code>/<code>longitude</code>, <code>lng</code>, <code>x</code>/<code>y</code>, imbriqués (<code>location: { lat, lng }</code>), un tableau <code>[lon, lat]</code>, ou du texte <code>"18.54, -72.33"</code>. Les nombres écrits en texte passent.</td></tr>
+                <tr><td>Une réponse d'API emballée</td><td><code>{ data: [...] }</code>, <code>{ results: [...] }</code> : déballée automatiquement. Sinon, indiquez où : <code>{ path: "data.items" }</code>.</td></tr>
+                <tr><td>Du GeoJSON</td><td>FeatureCollection, Feature, une géométrie, ou une liste de Features.</td></tr>
+                <tr><td>Du CSV</td><td>Virgules, points-virgules ou tabulations ; champs entre guillemets ; virgule décimale (<code>18,54</code>) ; le marqueur d'Excel en début de fichier. Les codes comme <code>007</code> restent du texte.</td></tr>
+                <tr><td>Du GPX</td><td>Les points de passage deviennent des points ; les traces et itinéraires deviennent des lignes.</td></tr>
+                <tr><td>Du KML (Google Earth, My Maps)</td><td>Repères avec points, lignes, polygones et champs <code>ExtendedData</code>.</td></tr>
+                <tr><td>Une URL</td><td>Le format vient de l'extension ou du contenu. En-têtes ou cookies : <code>{ fetchOptions: { headers } }</code>.</td></tr>
+                <tr><td>Une fonction ou une Promise</td><td><code>() =&gt; fetch(url).then((r) =&gt; r.json())</code>. Avec <code>refresh</code>, la fonction est rappelée.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Les lignes sans coordonnées utilisables sont ignorées et comptées (<code>handle.skipped</code>). Une latitude et une longitude inversées sont corrigées pour les points en Haïti (<code>handle.swapped</code>). Autres noms pour les champs de coordonnées : <code>{ lat: "y_coord", lon: "x_coord" }</code>. Les fichiers Excel et shapefiles ne sont pas encore lus : enregistrez-les d'abord en CSV ou GeoJSON.</p>
+        </section>
+
+        <section id="clusters">
+          <h3>Groupes de points</h3>
+          <p>Pour beaucoup de points : les points proches sont regroupés avec leur nombre, et un clic sur un groupe zoome dessus.</p>
+          <figure class="example">
+            <img src="img/clusters.webp" alt="Cercles orange avec le nombre d'hôpitaux et de cliniques à travers Haïti" width="1200" height="720" loading="lazy" />
+            <figcaption><span>1 360 hôpitaux et cliniques (OpenStreetMap) depuis un tableau JSON</span><a href="examples/clusters.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>);
+
+<span class="t-c">// Un simple tableau JSON venant d'une API : [{ &quot;name&quot;: &quot;...&quot;, &quot;lat&quot;: 18.5, &quot;lon&quot;: -72.3, ... }, ...]</span>
+<span class="t-k">await</span> haiti.<span class="t-f">addData</span>(<span class="t-s">&quot;hospitals&quot;</span>, <span class="t-s">&quot;data/hospitals.json&quot;</span>, { as: <span class="t-s">&quot;clusters&quot;</span>, popup: <span class="t-k">true</span> });</code></pre>
+        </section>
+
+        <section id="heatmap">
+          <h3>Carte de chaleur</h3>
+          <p>Montre où les points sont denses. Donnez un poids aux points avec <code>weight: "eleves"</code>, choisissez une échelle de couleurs avec <code>colors: "blue"</code>, et réglez <code>intensity</code> et <code>heatRadius</code>.</p>
+          <figure class="example">
+            <img src="img/heatmap.webp" alt="Carte de chaleur des écoles en Haïti, plus dense autour de Port-au-Prince et du Cap-Haïtien" width="1200" height="720" loading="lazy" />
+            <figcaption><span>4 789 écoles (OpenStreetMap)</span><a href="examples/heatmap.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, { theme: <span class="t-s">&quot;gray&quot;</span> });
+
+<span class="t-c">// 4 789 écoles (OpenStreetMap). Au-delà du zoom 13, on voit chacune.</span>
+<span class="t-k">await</span> haiti.<span class="t-f">addData</span>(<span class="t-s">&quot;schools&quot;</span>, <span class="t-s">&quot;data/schools.json&quot;</span>, { as: <span class="t-s">&quot;heatmap&quot;</span>, popup: <span class="t-k">true</span> });</code></pre>
+        </section>
+
+        <section id="range">
+          <h3>Rayon</h3>
+          <p>Un cercle de distance réelle autour de chaque point : zones de service, de livraison, de couverture. <code>radius</code> est en mètres : un nombre, un nom de champ (<code>"rayon_m"</code>) ou une fonction de la ligne.</p>
+          <figure class="example">
+            <img src="img/range.webp" alt="Cercles de 5 kilomètres autour des hôpitaux et cliniques de la région de Port-au-Prince" width="1200" height="720" loading="lazy" />
+            <figcaption><span>5 km autour de chaque hôpital et clinique</span><a href="examples/range.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, { center: [-<span class="t-n">72.4</span>, <span class="t-n">18.5</span>], zoom: <span class="t-n">9.2</span> });
+
+<span class="t-c">// Un cercle de 5 km (mesuré au sol) autour de chaque hôpital et clinique</span>
+<span class="t-k">await</span> haiti.<span class="t-f">addData</span>(<span class="t-s">&quot;coverage&quot;</span>, <span class="t-s">&quot;data/hospitals.json&quot;</span>, { as: <span class="t-s">&quot;range&quot;</span>, radius: <span class="t-n">5000</span>, popup: <span class="t-k">true</span> });</code></pre>
+        </section>
+
+        <section id="color-by">
+          <h3>Couleur selon un champ</h3>
+          <p><code>colorBy</code> prend les couleurs d'un champ : des couleurs distinctes pour du texte, une échelle de couleurs pour des nombres (classes par quantiles par défaut). Une légende est ajoutée. Pour la taille des points selon un nombre : <code>sizeBy</code>.</p>
+          <figure class="example">
+            <img src="img/color-by.webp" alt="Hôpitaux des trois départements du nord, colorés par département, avec une légende" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Couleur par département ; l'entrée est une fonction async</span><a href="examples/color-by.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, { theme: <span class="t-s">&quot;gray&quot;</span> });
+
+<span class="t-c">// Une fonction (ou une Promise) marche aussi : récupérer, filtrer, puis rendre les lignes</span>
+<span class="t-k">await</span> haiti.<span class="t-f">addData</span>(<span class="t-s">&quot;hospitals&quot;</span>, <span class="t-k">async</span> () =&gt; {
+  <span class="t-k">const</span> rows = <span class="t-k">await</span> <span class="t-f">fetch</span>(<span class="t-s">&quot;data/hospitals.json&quot;</span>).<span class="t-f">then</span>((response) =&gt; response.<span class="t-f">json</span>());
+  <span class="t-k">return</span> rows.<span class="t-f">filter</span>((row) =&gt; [<span class="t-s">&quot;Nord&quot;</span>, <span class="t-s">&quot;Nord-Est&quot;</span>, <span class="t-s">&quot;Nord-Ouest&quot;</span>].<span class="t-f">includes</span>(row.department));
+}, {
+  colorBy: <span class="t-s">&quot;department&quot;</span>,               <span class="t-c">// texte : couleurs distinctes ; nombres : une échelle de couleurs</span>
+  legend: { title: <span class="t-s">&quot;Département&quot;</span> },
+  popup: <span class="t-k">true</span>,
+  fit: <span class="t-k">true</span>,
+});</code></pre>
+          <pre class="code"><code class="language-js"><span class="t-c">// Vos couleurs : un objet { valeur: couleur } (les autres valeurs en gris), une liste, ou une échelle</span>
+{ colorBy: <span class="t-s">&quot;statut&quot;</span>, colors: { ouvert: <span class="t-s">&quot;#2a9d8f&quot;</span>, ferme: <span class="t-s">&quot;#e76f51&quot;</span> } }
+{ colorBy: <span class="t-s">&quot;lits&quot;</span>, colors: <span class="t-s">&quot;blue&quot;</span>, classes: <span class="t-n">5</span>, method: <span class="t-s">&quot;equal&quot;</span> }
+{ color: (row) =&gt; (row.urgent ? <span class="t-s">&quot;#d62828&quot;</span> : <span class="t-s">&quot;#457b9d&quot;</span>) }</code></pre>
+        </section>
+
+        <section id="choropleth">
+          <h3>Colorer les communes selon vos données</h3>
+          <p><code>colorAreasBy</code> remplit les départements, arrondissements ou communes à partir d'un tableau : des lignes avec un nom de zone et un nombre, un objet <code>{ "Jacmel": 12, … }</code>, du CSV, du JSON ou une URL. Les champs sont trouvés automatiquement. Plusieurs lignes pour la même zone sont additionnées ; sans champ numérique, les lignes sont comptées.</p>
+          <figure class="example">
+            <img src="img/choropleth.webp" alt="Communes d'Haïti colorées selon le nombre d'hôpitaux et de cliniques, avec une légende" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Hôpitaux et cliniques par commune</span><a href="examples/choropleth.html">Voir l'exemple en direct</a></figcaption>
+          </figure>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { createHaitiMap } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-k">const</span> haiti = <span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, { theme: <span class="t-s">&quot;gray&quot;</span> });
+
+<span class="t-c">// Une ligne par hôpital, avec sa commune : les lignes sont comptées par commune</span>
+<span class="t-k">const</span> result = <span class="t-k">await</span> haiti.<span class="t-f">colorAreasBy</span>(<span class="t-s">&quot;commune&quot;</span>, <span class="t-s">&quot;data/hospitals.json&quot;</span>, {
+  key: <span class="t-s">&quot;commune&quot;</span>,
+  legend: { title: <span class="t-s">&quot;Hôpitaux et cliniques&quot;</span> },
+});
+console.<span class="t-f">log</span>(result.matched, <span class="t-s">&quot;communes colorées&quot;</span>, result.breaks);
+
+haiti.<span class="t-f">onAreaClick</span>((area) =&gt; console.<span class="t-f">log</span>(area.name, area.value));</code></pre>
+          <pre class="code"><code class="language-js"><span class="t-k">await</span> haiti.<span class="t-f">colorAreasBy</span>(<span class="t-s">&quot;department&quot;</span>, { <span class="t-s">&quot;Ouest&quot;</span>: <span class="t-n">120</span>, <span class="t-s">&quot;Nord&quot;</span>: <span class="t-n">45</span>, <span class="t-s">&quot;Sud&quot;</span>: <span class="t-n">30</span> }, {
+  colors: <span class="t-s">&quot;blue&quot;</span>,
+  legend: { title: <span class="t-s">&quot;Cas&quot;</span> },
+});
+<span class="t-k">await</span> haiti.<span class="t-f">colorAreasBy</span>(<span class="t-s">&quot;commune&quot;</span>, <span class="t-s">&quot;https://api.example.org/cas.csv&quot;</span>, { value: <span class="t-s">&quot;cas&quot;</span>, aggregate: <span class="t-s">&quot;mean&quot;</span> });
+haiti.<span class="t-f">clearAreaColors</span>();</code></pre>
+          <p>Les noms sont comparés sans accents ni majuscules, et les préfixes « Commune de … » sont ignorés. Un nom de bourg ou de village (« Fond des Blancs », « Montrouis ») est compté dans la zone qui le contient, trouvée avec l'index de lieux hors ligne ; <code>result.places</code> dit où chacun a été compté. Si plusieurs villages portent ce nom dans des zones différentes, il n'est pas compté et apparaît dans <code>result.ambiguous</code> avec ces zones : ajoutez la commune à vos données. Les noms introuvables sont renvoyés dans <code>result.unknown</code>. <code>{ places: false }</code> désactive cette recherche.</p>
+        </section>
+
+        <section id="clicks">
+          <h3>Clics, bulles d'information et données en temps réel</h3>
+          <pre class="code"><code class="language-js"><span class="t-k">import</span> { escapeHtml } <span class="t-k">from</span> <span class="t-s">&quot;haiti-map&quot;</span>;
+
+<span class="t-c">// popup: true affiche les champs de la ligne dans un tableau (échappés) ; ou renvoyez votre HTML</span>
+haiti.<span class="t-f">addData</span>(<span class="t-s">&quot;sites&quot;</span>, rows, { popup: (row) =&gt; <span class="t-s">`&lt;b&gt;${escapeHtml(row.name)}&lt;/b&gt;&lt;br&gt;${row.lits} lits`</span> });
+
+<span class="t-c">// Votre ligne d'origine, champs imbriqués compris</span>
+haiti.<span class="t-f">onDataClick</span>(<span class="t-s">&quot;sites&quot;</span>, (row, event) =&gt; <span class="t-f">ouvrirFiche</span>(row.id));
+
+<span class="t-c">// Temps réel : la fonction est rappelée toutes les 30 secondes (en pause quand l'onglet est caché)</span>
+<span class="t-k">const</span> camions = <span class="t-k">await</span> haiti.<span class="t-f">addData</span>(<span class="t-s">&quot;camions&quot;</span>, () =&gt; <span class="t-f">fetch</span>(<span class="t-s">&quot;/api/camions&quot;</span>).<span class="t-f">then</span>((r) =&gt; r.<span class="t-f">json</span>()), {
+  refresh: <span class="t-n">30</span>,
+  label: <span class="t-s">&quot;plaque&quot;</span>,
+});
+camions.<span class="t-f">update</span>(nouvellesLignes); <span class="t-c">// ou remplacez les données vous-même</span>
+haiti.<span class="t-f">removeData</span>(<span class="t-s">&quot;camions&quot;</span>);</code></pre>
+          <p class="note">Les bulles créées par votre propre fonction sont du HTML : échappez le texte qui vient des utilisateurs ou d'autres systèmes avec <code>escapeHtml</code>, comme ci-dessus.</p>
+        </section>
+
+        <section id="reference">
+          <h2>Référence de l'API</h2>
+          <div class="api">
+            <p class="sig"><code>createHaitiMap(container, options?)</code> <span class="ret">→ HaitiMap</span></p>
+            <div>
+              <p><code>container</code> : un élément ou son id. Donnez-lui une hauteur.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Option</th><th scope="col">Par défaut</th><th scope="col">Rôle</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>theme</code></td><td><code>"light"</code></td><td><code>"light"</code>, <code>"dark"</code>, <code>"gray"</code>.</td></tr>
+                    <tr><td><code>colors</code></td><td><code>{}</code></td><td>Couleurs à remplacer : n'importe quel <a href="#ref-tokens">nom de couleur</a> ou raccourci.</td></tr>
+                    <tr><td><code>show</code></td><td><code>"full"</code></td><td>Un préréglage ou des <a href="#ref-show">options d'affichage</a>.</td></tr>
+                    <tr><td><code>lang</code></td><td><code>"fr"</code></td><td><code>"fr"</code>, <code>"ht"</code>, <code>"en"</code>.</td></tr>
+                    <tr><td><code>searchControl</code></td><td><code>false</code></td><td><code>true</code>, ou les <a href="#ref-search">options de la boîte de recherche</a>.</td></tr>
+                    <tr><td><code>baseUrl</code></td><td>copie publique</td><td>Où sont hébergés <code>haiti.pmtiles</code>, <code>glyphs/</code>, <code>areas.json</code> et <code>search.json</code>.</td></tr>
+                    <tr><td>tout le reste</td><td></td><td>Passé à la <code>Map</code> de MapLibre : <code>center</code>, <code>zoom</code>, <code>bounds</code>, <code>hash</code>, <code>attributionControl</code>… Sans <code>center</code> ni <code>bounds</code>, la carte cadre Haïti.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="api">
+            <p class="sig"><code>haiti.map</code> <span class="ret">Map MapLibre</span></p>
+            <div><p>La carte MapLibre, pour tout le reste. <code>haiti.remove()</code> supprime la carte et libère ses ressources.</p></div>
+          </div>
+
+          <h3 id="ref-appearance">Apparence</h3>
+          <div class="api"><p class="sig"><code>haiti.setTheme(theme, colors?)</code></p><div><p>Change de thème ; <code>colors</code> remplace les couleurs données avant. Vos couches restent.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.setColors(colors)</code></p><div><p>Remplace les couleurs personnalisées du thème actuel.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.setShow(show)</code></p><div><p>Un nom de préréglage ou des <a href="#ref-show">options d'affichage</a>.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.setLanguage(lang)</code></p><div><p><code>"fr"</code>, <code>"ht"</code> ou <code>"en"</code>.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.theme</code>, <code>haiti.language</code>, <code>haiti.show</code></p><div><p>Réglages actuels (lecture seule).</p></div></div>
+
+          <h4 id="ref-show">Options d'affichage</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Valeurs</th></tr></thead>
+              <tbody>
+                <tr><td><code>preset</code></td><td><code>"full"</code> : tout. <code>"minimal"</code> : sans végétation, bâtiments, points d'intérêt ni noms de rues ; limites du pays et des départements. <code>"boundaries"</code> : terre, eau et départements colorés seulement.</td></tr>
+                <tr><td><code>landcover</code>, <code>water</code>, <code>roads</code>, <code>roadLabels</code>, <code>places</code>, <code>areaLabels</code></td><td><code>true</code> / <code>false</code></td></tr>
+                <tr><td><code>buildings</code></td><td><code>true</code> ou <code>"2d"</code>, <code>"3d"</code>, <code>false</code></td></tr>
+                <tr><td><code>pois</code></td><td><code>true</code>, <code>false</code>, ou des catégories : <code>health</code> (santé), <code>education</code>, <code>food</code> (manger), <code>shop</code> (commerces), <code>transport</code>, <code>worship</code> (culte), <code>government</code> (État), <code>money</code> (banques), <code>leisure</code> (loisirs), <code>tourism</code>, <code>other</code></td></tr>
+                <tr><td><code>boundaries</code></td><td>Lignes : <code>country</code>, <code>department</code> (tous les zooms), <code>arrondissement</code>, <code>commune</code> (zoom 10+), <code>section</code> (zoom 12+). Par défaut : pays, département, commune.</td></tr>
+                <tr><td><code>areas</code></td><td>Zones nommées, remplies, étiquetées et cliquables : <code>department</code>, <code>arrondissement</code>, <code>commune</code>. Par défaut : aucune.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="ref-areas">Zones</h3>
+          <div class="api"><p class="sig"><code>haiti.getAreas(level)</code> <span class="ret">→ Promise&lt;Area[]&gt;</span></p><div><p>Toutes les zones d'un niveau : <code>"department"</code>, <code>"arrondissement"</code> ou <code>"commune"</code>.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.getArea(level, nameOrId)</code> <span class="ret">→ Promise&lt;Area&gt;</span></p><div><p>Une zone ; accents et majuscules ignorés. Échoue s'il n'y en a pas.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.getAreaAt(level, lon, lat)</code> <span class="ret">→ Promise&lt;Area | null&gt;</span></p><div><p>La zone qui contient un point (aussi <code>getAreaAt(level, [lon, lat])</code>) ; <code>null</code> en mer ou hors d'Haïti.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.highlightArea(level, nameOrId, { fit = true, padding = 40 }?)</code> <span class="ret">→ Promise&lt;Area&gt;</span></p><div><p>Entoure une zone et zoome dessus. <code>haiti.clearHighlight()</code> enlève le contour.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.setAreaColors(level, { nomOuId: couleur })</code> <span class="ret">→ Promise&lt;{ colored, unknown }&gt;</span></p><div><p>Remplit des zones de vos couleurs. Remplace les couleurs précédentes de ce niveau et affiche le niveau.</p></div></div>
+          <div class="api">
+            <p class="sig"><code>haiti.colorAreasBy(level, input, options?)</code> <span class="ret">→ Promise&lt;ColorAreasResult&gt;</span></p>
+            <div>
+              <p>Colore les zones selon des données, avec une légende. <code>input</code> : des lignes, <code>{ nom: valeur }</code>, du texte CSV ou JSON, une URL, une Promise ou une fonction.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Option</th><th scope="col">Rôle</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>key</code></td><td>Champ avec le nom ou l'id de la zone. Trouvé automatiquement s'il manque.</td></tr>
+                    <tr><td><code>value</code></td><td>Champ ou fonction donnant la valeur. Trouvé automatiquement (coordonnées et ids exclus) ; <code>null</code> pour compter les lignes.</td></tr>
+                    <tr><td><code>aggregate</code></td><td><code>"sum"</code> (nombres), <code>"count"</code> (sans valeur), <code>"first"</code> (texte), <code>"mean"</code>, <code>"min"</code>, <code>"max"</code>.</td></tr>
+                    <tr><td><code>colors</code></td><td>Échelle : <code>"orange"</code> (par défaut), <code>"red"</code>, <code>"blue"</code>, <code>"green"</code>, <code>"purple"</code>, ou votre liste, du clair au foncé. Pour des valeurs texte : une liste ou <code>{ valeur: couleur }</code>.</td></tr>
+                    <tr><td><code>classes</code>, <code>method</code></td><td>Nombre de classes (5) ; <code>"quantile"</code> (par défaut) ou <code>"equal"</code> (intervalles égaux).</td></tr>
+                    <tr><td><code>legend</code></td><td><code>true</code>, <code>false</code>, ou <code>{ title, note, position }</code>.</td></tr>
+                    <tr><td><code>formatValue</code></td><td>Format des nombres dans la légende.</td></tr>
+                    <tr><td><code>format</code>, <code>path</code>, <code>fetchOptions</code></td><td>Comme pour <a href="#ref-data">addData</a>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Résultat : <code>{ matched, unknown, places, ambiguous, key, value, aggregate, values, breaks, colors }</code>, où <code>values</code> donne la valeur par id de zone.</p>
+            </div>
+          </div>
+          <div class="api"><p class="sig"><code>haiti.clearAreaColors(level?)</code></p><div><p>Enlève les couleurs des zones et leur légende (un niveau, ou tous).</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.onAreaClick(callback)</code> <span class="ret">→ stop()</span></p><div><p><code>callback(area, event)</code> à chaque clic sur le niveau le plus fin affiché. Après <code>colorAreasBy</code>, <code>area.value</code> contient sa valeur.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.loadAreas()</code> <span class="ret">→ Promise&lt;number&gt;</span></p><div><p>Télécharge les zones tout de suite plutôt qu'à la première utilisation.</p></div></div>
+
+          <h3 id="ref-data">Données</h3>
+          <div class="api">
+            <p class="sig"><code>haiti.addData(id, input, options?)</code> <span class="ret">→ Promise&lt;DataHandle&gt;</span></p>
+            <div>
+              <p>Dessine vos données. <code>id</code> : n'importe quel nom sans <code>:</code> ; réutiliser le même id remplace les données. <code>input</code> : voir les <a href="#data-inputs">formats de données</a>.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Option</th><th scope="col">Rôle</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>as</code></td><td><code>"auto"</code>, <code>"points"</code>, <code>"clusters"</code>, <code>"heatmap"</code>, <code>"range"</code>, <code>"lines"</code>, <code>"areas"</code>.</td></tr>
+                    <tr><td><code>color</code></td><td>Une couleur, ou <code>(row) =&gt; couleur</code>. Par défaut : la couleur d'accent du thème.</td></tr>
+                    <tr><td><code>colorBy</code>, <code>colors</code>, <code>classes</code>, <code>method</code></td><td>Couleur selon un champ ou une fonction ; échelle ou palette comme pour <code>colorAreasBy</code>.</td></tr>
+                    <tr><td><code>legend</code></td><td><code>true</code> par défaut avec <code>colorBy</code>. Ou <code>{ title, position }</code>.</td></tr>
+                    <tr><td><code>size</code>, <code>sizeBy</code>, <code>sizeRange</code></td><td>Rayon des points en pixels (6), ou taille selon un nombre, entre <code>[4, 18]</code>.</td></tr>
+                    <tr><td><code>label</code></td><td>Texte à côté des points : un champ ou une fonction.</td></tr>
+                    <tr><td><code>radius</code></td><td>Rayon : mètres (nombre, champ ou fonction). 1000 par défaut.</td></tr>
+                    <tr><td><code>weight</code>, <code>intensity</code>, <code>heatRadius</code></td><td>Carte de chaleur : champ de poids ; intensité (0,15) ; rayon en pixels aux zooms 6 et 14 (<code>[5, 28]</code>).</td></tr>
+                    <tr><td><code>width</code>, <code>opacity</code></td><td>Épaisseur des lignes (3) et opacité.</td></tr>
+                    <tr><td><code>popup</code></td><td><code>true</code> pour un tableau de la ligne, ou <code>(row, feature) =&gt; html | élément</code>.</td></tr>
+                    <tr><td><code>refresh</code>, <code>onRefresh</code>, <code>onError</code></td><td>Recharge toutes les N secondes, en pause quand la page est cachée.</td></tr>
+                    <tr><td><code>fit</code></td><td>Zoome sur les données une fois chargées (<code>true</code> ou options de fitBounds).</td></tr>
+                    <tr><td><code>lat</code>, <code>lon</code>, <code>path</code>, <code>format</code></td><td>Noms des champs de coordonnées ; où sont les lignes dans une réponse ; le format (<code>geojson</code>, <code>json</code>, <code>csv</code>, <code>gpx</code>, <code>kml</code>) s'il n'est pas détecté.</td></tr>
+                    <tr><td><code>fetchOptions</code></td><td>Pour les URL : en-têtes, identifiants…</td></tr>
+                    <tr><td><code>clusterRadius</code>, <code>attribution</code></td><td>Taille des groupes en pixels (50) ; crédit pour vos données, affiché avec celui de la carte.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>DataHandle</strong> : <code>id</code>, <code>display</code>, <code>count</code>, <code>skipped</code>, <code>swapped</code>, <code>bounds</code>, <code>rows</code> (vos lignes d'origine), <code>update(input?)</code>, <code>remove()</code>.</p>
+            </div>
+          </div>
+          <div class="api"><p class="sig"><code>haiti.updateData(id, input?)</code> <span class="ret">→ Promise&lt;DataHandle&gt;</span></p><div><p>Recharge depuis l'URL ou la fonction, ou remplace les données. Les options d'affichage restent.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.removeData(id)</code>, <code>haiti.getData(id)</code></p><div><p>Supprime un jeu de données avec ses couches et sa légende ; obtient son handle (ou <code>null</code>).</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.onDataClick(id, callback)</code> <span class="ret">→ stop()</span></p><div><p><code>callback(row, event, feature)</code> avec votre ligne d'origine.</p></div></div>
+          <p>Les couches s'appellent <code>data:&lt;id&gt;:circle</code>, <code>:fill</code>, <code>:line</code>, <code>:cluster</code>, <code>:heat</code> et <code>:label</code>, et la source <code>data:&lt;id&gt;</code>, si vous voulez les ajuster avec MapLibre.</p>
+
+          <h3 id="ref-search">Recherche</h3>
+          <div class="api"><p class="sig"><code>haiti.search(query, { limit, kinds, near }?)</code> <span class="ret">→ Promise&lt;Place[]&gt;</span></p><div><p>Recherche hors ligne. Les résultats proches du centre de la carte passent en premier ; <code>kinds</code> filtre, par exemple <code>["hospital", "school"]</code>.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.showPlace(place, { zoom, animate }?)</code></p><div><p>Va jusqu'à un résultat (ou n'importe quel <code>{ lon, lat }</code>) et le marque. <code>haiti.clearPlace()</code> enlève la marque.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.loadSearch()</code> <span class="ret">→ Promise&lt;number&gt;</span></p><div><p>Télécharge l'index tout de suite (1,7 Mo compressé) plutôt qu'à la première recherche.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.addSearchControl({ position, placeholder, limit, onSelect }?)</code></p><div><p>Ajoute la boîte de recherche (en haut à gauche par défaut). <code>haiti.removeSearchControl()</code> l'enlève.</p></div></div>
+          <div class="api"><p class="sig"><code>createSearch({ baseUrl, url, fetch }?)</code> <span class="ret">→ { search, load, ready }</span></p><div><p>Recherche sans carte : Node, workers, serveurs. Aussi disponible par <code>import { createSearch } from "haiti-map/search"</code>.</p></div></div>
+
+          <h3 id="ref-types">Types et couleurs</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Type</th><th scope="col">Champs</th></tr></thead>
+              <tbody>
+                <tr><td><code>Area</code></td><td><code>id</code> (<code>"commune:jacmel"</code>), <code>level</code>, <code>name</code>, <code>arrondissement</code>, <code>department</code>, <code>bounds</code> <code>[[ouest, sud], [est, nord]]</code></td></tr>
+                <tr><td><code>Place</code></td><td><code>name</code>, <code>alt</code> (autres noms), <code>kind</code> (<code>"city"</code>, <code>"hospital"</code>, <code>"Street / road"</code>…), <code>source</code>, <code>lon</code>, <code>lat</code>, <code>zoom</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4 id="ref-tokens">Noms des couleurs</h4>
+          <p class="tokens"><code>water</code> <code>waterLine</code> <code>waterLabel</code> <code>land</code> <code>wood</code> <code>grass</code> <code>farmland</code> <code>wetland</code> <code>sand</code> <code>park</code> <code>residential</code> <code>industrial</code> <code>institutional</code> <code>cemetery</code> <code>aeroway</code> <code>building</code> <code>buildingOutline</code> <code>roadCasing</code> <code>roadMotorway</code> <code>roadTrunk</code> <code>roadPrimary</code> <code>roadSecondary</code> <code>roadTertiary</code> <code>roadMinor</code> <code>roadPath</code> <code>rail</code> <code>ferry</code> <code>boundaryCountry</code> <code>boundaryDepartment</code> <code>boundaryArrondissement</code> <code>boundaryCommune</code> <code>boundarySection</code> <code>label</code> <code>labelMinor</code> <code>labelHalo</code> <code>roadLabel</code> <code>areaFill</code> <code>areaLine</code> <code>areaLabel</code> <code>highlight</code> <code>accent</code> <code>poiHealth</code> <code>poiEducation</code> <code>poiFood</code> <code>poiShop</code> <code>poiTransport</code> <code>poiWorship</code> <code>poiGovernment</code> <code>poiMoney</code> <code>poiLeisure</code> <code>poiTourism</code> <code>poiOther</code></p>
+          <p>Les valeurs d'un thème : <code>THEMES.dark.water</code>.</p>
+
+          <h3 id="ref-helpers">Autres exports</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Export</th><th scope="col">Rôle</th></tr></thead>
+              <tbody>
+                <tr><td><code>createStyle({ theme, colors, show, lang, baseUrl })</code></td><td>Seulement le style MapLibre, pour votre propre montage. Appelez d'abord <code>registerPmtilesProtocol()</code>.</td></tr>
+                <tr><td><code>loadData(input, options)</code>, <code>loadRows</code>, <code>toFeatureCollection</code></td><td>Lit n'importe quelle entrée en GeoJSON (ou en lignes). Sans carte : marche dans Node et les workers.</td></tr>
+                <tr><td><code>parseCsv</code>, <code>parseGpx</code>, <code>parseKml</code></td><td>Les lecteurs de formats seuls.</td></tr>
+                <tr><td><code>circlePolygon([lon, lat], mètres)</code>, <code>distance(a, b)</code></td><td>Un cercle de distance réelle en Polygon ; la distance en mètres entre deux points.</td></tr>
+                <tr><td><code>pointInGeometry</code>, <code>featureBounds</code></td><td>Outils de géométrie.</td></tr>
+                <tr><td><code>classify(values, options)</code>, <code>colorScale</code>, <code>SCALES</code>, <code>CATEGORY_COLORS</code></td><td>Les classes et palettes derrière les couleurs et les légendes.</td></tr>
+                <tr><td><code>escapeHtml</code></td><td>Rend du texte sûr dans le HTML d'une bulle.</td></tr>
+                <tr><td><code>SearchControl</code>, <code>LegendControl</code></td><td>La boîte de recherche et la légende comme contrôles MapLibre.</td></tr>
+                <tr><td><code>THEMES</code>, <code>SHOW_PRESETS</code>, <code>POI_CATEGORIES</code>, <code>AREA_LEVELS</code>, <code>BOUNDARY_LEVELS</code>, <code>HAITI_BOUNDS</code></td><td>Constantes.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Des fichiers de style prêts pour n'importe quelle application MapLibre, sans le paquet : <code>https://volcygithub.github.io/haiti-map/style.json</code> (aussi <code>style-dark.json</code> et <code>style-gray.json</code>).</p>
+        </section>
+
+        <section id="hosting">
+          <h2>Hébergement et hors ligne</h2>
+          <p>La copie publique est gratuite. Pour plus de trafic, un réseau privé, ou des applications sans internet, hébergez les fichiers vous-même. Ce sont des fichiers statiques : n'importe quel serveur web, stockage objet (S3, Cloudflare R2) ou l'appareil lui-même convient, s'il accepte les requêtes HTTP partielles (<em>range requests</em>). Puis indiquez-les à la carte :</p>
+          <pre class="code"><code class="language-js"><span class="t-f">createHaitiMap</span>(<span class="t-s">&quot;map&quot;</span>, { baseUrl: <span class="t-s">&quot;https://cartes.example.org/haiti&quot;</span> });</code></pre>
+          <p>Pas à pas (en anglais) : <a href="https://github.com/VolcyGithub/haiti-map/blob/main/docs/HOSTING.md">docs/HOSTING.md</a>.</p>
+        </section>
+
+        <section id="licenses">
+          <h2>Licences</h2>
+          <p>Code : MIT. Données de la carte : © les contributeurs d'OpenStreetMap (ODbL). Zones : geoBoundaries (ODbL ; communes de FEWS NET, CC BY 4.0). Côtes : Natural Earth. Polices : Noto Sans (SIL Open Font License). La carte affiche automatiquement les crédits obligatoires ; merci de ne pas les cacher. Détails (en anglais) : <a href="https://github.com/VolcyGithub/haiti-map/blob/main/DATA-LICENSES.md">DATA-LICENSES.md</a>.</p>
+          <p>Les données des exemples (hôpitaux, cliniques, écoles) sont les lieux nommés dans OpenStreetMap ; beaucoup de lieux y manquent ou n'ont pas de nom. Améliorez la carte pour tout le monde en modifiant <a href="https://www.openstreetmap.org/">OpenStreetMap</a>.</p>
+        </section>
+
+        <footer>
+          <p>haiti-map 0.1.1 · <a href="https://github.com/VolcyGithub/haiti-map">Code source sur GitHub</a> · <a href="https://github.com/VolcyGithub/haiti-map/issues">Signaler un problème</a></p>
+        </footer>
+      </main>
+    </div>
+
+    <script src="docs.js"></script>
+  </body>
+</html>

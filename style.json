@@ -1,0 +1,2648 @@
+{
+  "version": 8,
+  "name": "Haiti Map · light",
+  "metadata": {
+    "haiti-map:base": "https://volcygithub.github.io/haiti-map",
+    "haiti-map:theme": "light"
+  },
+  "center": [
+    -72.9,
+    18.95
+  ],
+  "zoom": 7,
+  "glyphs": "https://volcygithub.github.io/haiti-map/glyphs/{fontstack}/{range}.pbf",
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "pmtiles://https://volcygithub.github.io/haiti-map/haiti.pmtiles",
+      "attribution": "<a href=\"https://www.openmaptiles.org/\" target=\"_blank\">&copy; OpenMapTiles</a> <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a> · Natural Earth"
+    },
+    "haiti-areas": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      },
+      "promoteId": "id",
+      "attribution": "Areas: <a href=\"https://www.geoboundaries.org/\" target=\"_blank\">geoBoundaries</a> (OSM, ODbL; communes FEWS NET, CC BY 4.0)"
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#a9d0e6"
+      }
+    },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "land",
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "fill-color": "#f6f4ef"
+      }
+    },
+    {
+      "id": "landcover",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "wood",
+          "#d5e6c6",
+          "farmland",
+          "#eff1df",
+          "wetland",
+          "#d8eadd",
+          [
+            "sand",
+            "rock"
+          ],
+          "#f4ebd2",
+          "#e3eed7"
+        ],
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.6,
+          12,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "landuse",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "minzoom": 9,
+      "filter": [
+        "!",
+        [
+          "in",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "literal",
+            [
+              "neighbourhood",
+              "suburb",
+              "quarter"
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "industrial",
+            "commercial",
+            "retail",
+            "quarry",
+            "railway"
+          ],
+          "#ece5e3",
+          [
+            "school",
+            "university",
+            "college",
+            "hospital",
+            "kindergarten",
+            "library"
+          ],
+          "#f3e9dd",
+          "cemetery",
+          "#dfe8d9",
+          [
+            "pitch",
+            "stadium",
+            "playground",
+            "track",
+            "zoo",
+            "theme_park"
+          ],
+          "#d3e8c3",
+          "#eeebe5"
+        ],
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          0,
+          10,
+          1
+        ]
+      }
+    },
+    {
+      "id": "park",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "park",
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "fill-color": "#d3e8c3",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "fill-color": "#a9d0e6"
+      }
+    },
+    {
+      "id": "waterway",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "waterway",
+      "minzoom": 8,
+      "layout": {
+        "line-cap": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#8dbfdc",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            "river",
+            0.8,
+            0.3
+          ],
+          14,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            "river",
+            3,
+            1.2
+          ],
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "aeroway-area",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "aeroway",
+      "minzoom": 11,
+      "filter": [
+        "==",
+        [
+          "geometry-type"
+        ],
+        "Polygon"
+      ],
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "fill-color": "#e4e1e8",
+        "fill-opacity": 0.8
+      }
+    },
+    {
+      "id": "aeroway-line",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "aeroway",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "in",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "literal",
+            [
+              "runway",
+              "taxiway"
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#e4e1e8",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          1,
+          15,
+          14,
+          18,
+          40
+        ]
+      }
+    },
+    {
+      "id": "area-fill-department",
+      "type": "fill",
+      "source": "haiti-areas",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "level"
+          ],
+          "department"
+        ],
+        [
+          "!",
+          [
+            "has",
+            "label"
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "fill-color": [
+          "coalesce",
+          [
+            "feature-state",
+            "color"
+          ],
+          "#7d9cc0"
+        ],
+        "fill-opacity": [
+          "case",
+          [
+            "to-boolean",
+            [
+              "feature-state",
+              "color"
+            ]
+          ],
+          0.75,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "area-fill-arrondissement",
+      "type": "fill",
+      "source": "haiti-areas",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "level"
+          ],
+          "arrondissement"
+        ],
+        [
+          "!",
+          [
+            "has",
+            "label"
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "fill-color": [
+          "coalesce",
+          [
+            "feature-state",
+            "color"
+          ],
+          "#7d9cc0"
+        ],
+        "fill-opacity": [
+          "case",
+          [
+            "to-boolean",
+            [
+              "feature-state",
+              "color"
+            ]
+          ],
+          0.75,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "area-fill-commune",
+      "type": "fill",
+      "source": "haiti-areas",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "level"
+          ],
+          "commune"
+        ],
+        [
+          "!",
+          [
+            "has",
+            "label"
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "fill-color": [
+          "coalesce",
+          [
+            "feature-state",
+            "color"
+          ],
+          "#7d9cc0"
+        ],
+        "fill-opacity": [
+          "case",
+          [
+            "to-boolean",
+            [
+              "feature-state",
+              "color"
+            ]
+          ],
+          0.75,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "buildings",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "building",
+      "minzoom": 13,
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "fill-color": "#e5dfd6",
+        "fill-outline-color": "#d4ccc0",
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          0,
+          14,
+          1
+        ]
+      }
+    },
+    {
+      "id": "road-casing-minor",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 13,
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "minor",
+            "service"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#d9d1c5",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          2,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "road-casing-major",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 6,
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "motorway",
+            "trunk",
+            "primary",
+            "secondary",
+            "tertiary"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#d9d1c5",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.8,
+          10,
+          3,
+          14,
+          9,
+          18,
+          30
+        ]
+      }
+    },
+    {
+      "id": "road-path",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 13,
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "path",
+            "track"
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#b49f88",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          0.6,
+          18,
+          2.5
+        ],
+        "line-dasharray": [
+          2,
+          1.5
+        ]
+      }
+    },
+    {
+      "id": "road-minor",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 12,
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "minor",
+            "service"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          0.5,
+          13,
+          1,
+          18,
+          15
+        ]
+      }
+    },
+    {
+      "id": "road-major",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 6,
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "motorway",
+            "trunk",
+            "primary",
+            "secondary",
+            "tertiary"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "line-sort-key": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "motorway",
+          5,
+          "trunk",
+          4,
+          "primary",
+          3,
+          "secondary",
+          2,
+          1
+        ],
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "motorway",
+          "#f4b860",
+          "trunk",
+          "#f7cc78",
+          "primary",
+          "#fcdd94",
+          "secondary",
+          "#fff0bd",
+          "#ffffff"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.5,
+          10,
+          2,
+          14,
+          7,
+          18,
+          26
+        ]
+      }
+    },
+    {
+      "id": "rail",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 11,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "rail"
+      ],
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#a7a29b",
+        "line-width": 1.2,
+        "line-dasharray": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "id": "ferry",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 8,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "ferry"
+      ],
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#6aa3c8",
+        "line-width": 1,
+        "line-dasharray": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "id": "buildings-3d",
+      "type": "fill-extrusion",
+      "source": "openmaptiles",
+      "source-layer": "building",
+      "minzoom": 14,
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "fill-extrusion-color": "#e5dfd6",
+        "fill-extrusion-height": [
+          "coalesce",
+          [
+            "get",
+            "render_height"
+          ],
+          3
+        ],
+        "fill-extrusion-base": [
+          "coalesce",
+          [
+            "get",
+            "render_min_height"
+          ],
+          0
+        ],
+        "fill-extrusion-opacity": 0.85
+      }
+    },
+    {
+      "id": "boundary-section",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "to-number",
+            [
+              "get",
+              "admin_level"
+            ]
+          ],
+          8
+        ],
+        [
+          "!=",
+          [
+            "to-number",
+            [
+              "get",
+              "maritime"
+            ],
+            0
+          ],
+          1
+        ]
+      ],
+      "layout": {
+        "line-join": "round",
+        "visibility": "none"
+      },
+      "paint": {
+        "line-color": "#d3c9d8",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          0.5,
+          16,
+          1
+        ],
+        "line-dasharray": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "boundary-commune",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "to-number",
+            [
+              "get",
+              "admin_level"
+            ]
+          ],
+          6
+        ],
+        [
+          "!=",
+          [
+            "to-number",
+            [
+              "get",
+              "maritime"
+            ],
+            0
+          ],
+          1
+        ]
+      ],
+      "layout": {
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#c6b8cc",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          0.5,
+          14,
+          1.4
+        ],
+        "line-dasharray": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "id": "boundary-arrondissement",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "to-number",
+            [
+              "get",
+              "admin_level"
+            ]
+          ],
+          5
+        ],
+        [
+          "!=",
+          [
+            "to-number",
+            [
+              "get",
+              "maritime"
+            ],
+            0
+          ],
+          1
+        ]
+      ],
+      "layout": {
+        "line-join": "round",
+        "visibility": "none"
+      },
+      "paint": {
+        "line-color": "#b8a5c2",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          0.7,
+          14,
+          1.8
+        ],
+        "line-dasharray": [
+          6,
+          2
+        ]
+      }
+    },
+    {
+      "id": "boundary-department",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "to-number",
+            [
+              "get",
+              "admin_level"
+            ]
+          ],
+          4
+        ],
+        [
+          "!=",
+          [
+            "to-number",
+            [
+              "get",
+              "maritime"
+            ],
+            0
+          ],
+          1
+        ]
+      ],
+      "layout": {
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#a185ad",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          0.8,
+          12,
+          2.2
+        ],
+        "line-dasharray": [
+          8,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "boundary-country",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "to-number",
+            [
+              "get",
+              "admin_level"
+            ]
+          ],
+          2
+        ],
+        [
+          "!=",
+          [
+            "to-number",
+            [
+              "get",
+              "maritime"
+            ],
+            0
+          ],
+          1
+        ]
+      ],
+      "layout": {
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "#8c6d99",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          1,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "id": "area-line-department",
+      "type": "line",
+      "source": "haiti-areas",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "level"
+          ],
+          "department"
+        ],
+        [
+          "!",
+          [
+            "has",
+            "label"
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "none",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#59789c",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          1.2,
+          12,
+          3
+        ],
+        "line-opacity": 0.9
+      }
+    },
+    {
+      "id": "area-line-arrondissement",
+      "type": "line",
+      "source": "haiti-areas",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "level"
+          ],
+          "arrondissement"
+        ],
+        [
+          "!",
+          [
+            "has",
+            "label"
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "none",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#59789c",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          7,
+          0.8,
+          12,
+          2
+        ],
+        "line-opacity": 0.9
+      }
+    },
+    {
+      "id": "area-line-commune",
+      "type": "line",
+      "source": "haiti-areas",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "level"
+          ],
+          "commune"
+        ],
+        [
+          "!",
+          [
+            "has",
+            "label"
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "none",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#59789c",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          0.5,
+          13,
+          1.4
+        ],
+        "line-opacity": 0.9
+      }
+    },
+    {
+      "id": "area-highlight-fill",
+      "type": "fill",
+      "source": "haiti-areas",
+      "filter": [
+        "!",
+        [
+          "has",
+          "label"
+        ]
+      ],
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "fill-color": "#ef8a3c",
+        "fill-opacity": [
+          "case",
+          [
+            "boolean",
+            [
+              "feature-state",
+              "highlight"
+            ],
+            false
+          ],
+          0.22,
+          0
+        ]
+      }
+    },
+    {
+      "id": "area-highlight-line",
+      "type": "line",
+      "source": "haiti-areas",
+      "filter": [
+        "!",
+        [
+          "has",
+          "label"
+        ]
+      ],
+      "layout": {
+        "visibility": "none",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ef8a3c",
+        "line-width": 2.5,
+        "line-opacity": [
+          "case",
+          [
+            "boolean",
+            [
+              "feature-state",
+              "highlight"
+            ],
+            false
+          ],
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "water-name-point",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "water_name",
+      "filter": [
+        "==",
+        [
+          "geometry-type"
+        ],
+        "Point"
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          10,
+          14,
+          13
+        ],
+        "symbol-placement": "point",
+        "text-letter-spacing": 0.1,
+        "text-max-width": 7,
+        "visibility": "visible"
+      },
+      "paint": {
+        "text-color": "#3c7391",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "water-name-line",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "water_name",
+      "filter": [
+        "==",
+        [
+          "geometry-type"
+        ],
+        "LineString"
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          10,
+          14,
+          13
+        ],
+        "symbol-placement": "line",
+        "text-letter-spacing": 0.1,
+        "text-max-width": 7,
+        "visibility": "visible"
+      },
+      "paint": {
+        "text-color": "#3c7391",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "road-name",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "transportation_name",
+      "minzoom": 13,
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          10,
+          18,
+          14
+        ],
+        "text-max-angle": 30,
+        "symbol-spacing": 350,
+        "visibility": "visible"
+      },
+      "paint": {
+        "text-color": "#5a646b",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "poi-dot",
+      "type": "circle",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 14,
+      "filter": [
+        "all",
+        [
+          "has",
+          "name"
+        ],
+        [
+          "any",
+          [
+            "in",
+            [
+              "get",
+              "class"
+            ],
+            [
+              "literal",
+              [
+                "hospital",
+                "pharmacy",
+                "doctors",
+                "dentist",
+                "clinic",
+                "veterinary",
+                "school",
+                "college",
+                "university",
+                "kindergarten",
+                "library",
+                "restaurant",
+                "fast_food",
+                "cafe",
+                "bar",
+                "bakery",
+                "ice_cream",
+                "beer",
+                "pub",
+                "shop",
+                "grocery",
+                "clothing_store",
+                "alcohol_shop",
+                "butcher",
+                "hairdresser",
+                "hardware",
+                "furniture",
+                "mobile_phone",
+                "electronics",
+                "jewelry",
+                "shoe",
+                "books",
+                "florist",
+                "convenience",
+                "supermarket",
+                "marketplace",
+                "laundry",
+                "car_repair",
+                "bus",
+                "fuel",
+                "parking",
+                "car",
+                "railway",
+                "ferry_terminal",
+                "airport",
+                "aerialway",
+                "harbor",
+                "bicycle",
+                "place_of_worship",
+                "town_hall",
+                "police",
+                "post",
+                "fire_station",
+                "prison",
+                "embassy",
+                "office",
+                "courthouse",
+                "bank",
+                "atm",
+                "bureau_de_change",
+                "park",
+                "pitch",
+                "sports_centre",
+                "swimming_pool",
+                "garden",
+                "stadium",
+                "playground",
+                "golf",
+                "lodging",
+                "attraction",
+                "museum",
+                "art_gallery",
+                "monument",
+                "castle",
+                "information"
+              ]
+            ]
+          ],
+          [
+            "!",
+            [
+              "in",
+              [
+                "get",
+                "class"
+              ],
+              [
+                "literal",
+                [
+                  "hospital",
+                  "pharmacy",
+                  "doctors",
+                  "dentist",
+                  "clinic",
+                  "veterinary",
+                  "school",
+                  "college",
+                  "university",
+                  "kindergarten",
+                  "library",
+                  "restaurant",
+                  "fast_food",
+                  "cafe",
+                  "bar",
+                  "bakery",
+                  "ice_cream",
+                  "beer",
+                  "pub",
+                  "shop",
+                  "grocery",
+                  "clothing_store",
+                  "alcohol_shop",
+                  "butcher",
+                  "hairdresser",
+                  "hardware",
+                  "furniture",
+                  "mobile_phone",
+                  "electronics",
+                  "jewelry",
+                  "shoe",
+                  "books",
+                  "florist",
+                  "convenience",
+                  "supermarket",
+                  "marketplace",
+                  "laundry",
+                  "car_repair",
+                  "bus",
+                  "fuel",
+                  "parking",
+                  "car",
+                  "railway",
+                  "ferry_terminal",
+                  "airport",
+                  "aerialway",
+                  "harbor",
+                  "bicycle",
+                  "place_of_worship",
+                  "town_hall",
+                  "police",
+                  "post",
+                  "fire_station",
+                  "prison",
+                  "embassy",
+                  "office",
+                  "courthouse",
+                  "bank",
+                  "atm",
+                  "bureau_de_change",
+                  "park",
+                  "pitch",
+                  "sports_centre",
+                  "swimming_pool",
+                  "garden",
+                  "stadium",
+                  "playground",
+                  "golf",
+                  "lodging",
+                  "attraction",
+                  "museum",
+                  "art_gallery",
+                  "monument",
+                  "castle",
+                  "information",
+                  "gate",
+                  "lift_gate",
+                  "entrance"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "hospital",
+            "pharmacy",
+            "doctors",
+            "dentist",
+            "clinic",
+            "veterinary"
+          ],
+          "#d64545",
+          [
+            "school",
+            "college",
+            "university",
+            "kindergarten",
+            "library"
+          ],
+          "#3a78c2",
+          [
+            "restaurant",
+            "fast_food",
+            "cafe",
+            "bar",
+            "bakery",
+            "ice_cream",
+            "beer",
+            "pub"
+          ],
+          "#e08a2e",
+          [
+            "shop",
+            "grocery",
+            "clothing_store",
+            "alcohol_shop",
+            "butcher",
+            "hairdresser",
+            "hardware",
+            "furniture",
+            "mobile_phone",
+            "electronics",
+            "jewelry",
+            "shoe",
+            "books",
+            "florist",
+            "convenience",
+            "supermarket",
+            "marketplace",
+            "laundry",
+            "car_repair"
+          ],
+          "#9b59b6",
+          [
+            "bus",
+            "fuel",
+            "parking",
+            "car",
+            "railway",
+            "ferry_terminal",
+            "airport",
+            "aerialway",
+            "harbor",
+            "bicycle"
+          ],
+          "#5b6b78",
+          [
+            "place_of_worship"
+          ],
+          "#8d6e63",
+          [
+            "town_hall",
+            "police",
+            "post",
+            "fire_station",
+            "prison",
+            "embassy",
+            "office",
+            "courthouse"
+          ],
+          "#3f6474",
+          [
+            "bank",
+            "atm",
+            "bureau_de_change"
+          ],
+          "#2e8b8b",
+          [
+            "park",
+            "pitch",
+            "sports_centre",
+            "swimming_pool",
+            "garden",
+            "stadium",
+            "playground",
+            "golf"
+          ],
+          "#3c9a5f",
+          [
+            "lodging",
+            "attraction",
+            "museum",
+            "art_gallery",
+            "monument",
+            "castle",
+            "information"
+          ],
+          "#c2477a",
+          "#7b868c"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          3,
+          18,
+          6
+        ],
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 1.2
+      }
+    },
+    {
+      "id": "poi-label",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 15,
+      "filter": [
+        "all",
+        [
+          "has",
+          "name"
+        ],
+        [
+          "any",
+          [
+            "in",
+            [
+              "get",
+              "class"
+            ],
+            [
+              "literal",
+              [
+                "hospital",
+                "pharmacy",
+                "doctors",
+                "dentist",
+                "clinic",
+                "veterinary",
+                "school",
+                "college",
+                "university",
+                "kindergarten",
+                "library",
+                "restaurant",
+                "fast_food",
+                "cafe",
+                "bar",
+                "bakery",
+                "ice_cream",
+                "beer",
+                "pub",
+                "shop",
+                "grocery",
+                "clothing_store",
+                "alcohol_shop",
+                "butcher",
+                "hairdresser",
+                "hardware",
+                "furniture",
+                "mobile_phone",
+                "electronics",
+                "jewelry",
+                "shoe",
+                "books",
+                "florist",
+                "convenience",
+                "supermarket",
+                "marketplace",
+                "laundry",
+                "car_repair",
+                "bus",
+                "fuel",
+                "parking",
+                "car",
+                "railway",
+                "ferry_terminal",
+                "airport",
+                "aerialway",
+                "harbor",
+                "bicycle",
+                "place_of_worship",
+                "town_hall",
+                "police",
+                "post",
+                "fire_station",
+                "prison",
+                "embassy",
+                "office",
+                "courthouse",
+                "bank",
+                "atm",
+                "bureau_de_change",
+                "park",
+                "pitch",
+                "sports_centre",
+                "swimming_pool",
+                "garden",
+                "stadium",
+                "playground",
+                "golf",
+                "lodging",
+                "attraction",
+                "museum",
+                "art_gallery",
+                "monument",
+                "castle",
+                "information"
+              ]
+            ]
+          ],
+          [
+            "!",
+            [
+              "in",
+              [
+                "get",
+                "class"
+              ],
+              [
+                "literal",
+                [
+                  "hospital",
+                  "pharmacy",
+                  "doctors",
+                  "dentist",
+                  "clinic",
+                  "veterinary",
+                  "school",
+                  "college",
+                  "university",
+                  "kindergarten",
+                  "library",
+                  "restaurant",
+                  "fast_food",
+                  "cafe",
+                  "bar",
+                  "bakery",
+                  "ice_cream",
+                  "beer",
+                  "pub",
+                  "shop",
+                  "grocery",
+                  "clothing_store",
+                  "alcohol_shop",
+                  "butcher",
+                  "hairdresser",
+                  "hardware",
+                  "furniture",
+                  "mobile_phone",
+                  "electronics",
+                  "jewelry",
+                  "shoe",
+                  "books",
+                  "florist",
+                  "convenience",
+                  "supermarket",
+                  "marketplace",
+                  "laundry",
+                  "car_repair",
+                  "bus",
+                  "fuel",
+                  "parking",
+                  "car",
+                  "railway",
+                  "ferry_terminal",
+                  "airport",
+                  "aerialway",
+                  "harbor",
+                  "bicycle",
+                  "place_of_worship",
+                  "town_hall",
+                  "police",
+                  "post",
+                  "fire_station",
+                  "prison",
+                  "embassy",
+                  "office",
+                  "courthouse",
+                  "bank",
+                  "atm",
+                  "bureau_de_change",
+                  "park",
+                  "pitch",
+                  "sports_centre",
+                  "swimming_pool",
+                  "garden",
+                  "stadium",
+                  "playground",
+                  "golf",
+                  "lodging",
+                  "attraction",
+                  "museum",
+                  "art_gallery",
+                  "monument",
+                  "castle",
+                  "information",
+                  "gate",
+                  "lift_gate",
+                  "entrance"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": 11,
+        "text-anchor": "top",
+        "text-offset": [
+          0,
+          0.7
+        ],
+        "text-max-width": 8,
+        "text-optional": true,
+        "symbol-sort-key": [
+          "to-number",
+          [
+            "get",
+            "rank"
+          ],
+          100
+        ],
+        "visibility": "visible"
+      },
+      "paint": {
+        "text-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "hospital",
+            "pharmacy",
+            "doctors",
+            "dentist",
+            "clinic",
+            "veterinary"
+          ],
+          "#d64545",
+          [
+            "school",
+            "college",
+            "university",
+            "kindergarten",
+            "library"
+          ],
+          "#3a78c2",
+          [
+            "restaurant",
+            "fast_food",
+            "cafe",
+            "bar",
+            "bakery",
+            "ice_cream",
+            "beer",
+            "pub"
+          ],
+          "#e08a2e",
+          [
+            "shop",
+            "grocery",
+            "clothing_store",
+            "alcohol_shop",
+            "butcher",
+            "hairdresser",
+            "hardware",
+            "furniture",
+            "mobile_phone",
+            "electronics",
+            "jewelry",
+            "shoe",
+            "books",
+            "florist",
+            "convenience",
+            "supermarket",
+            "marketplace",
+            "laundry",
+            "car_repair"
+          ],
+          "#9b59b6",
+          [
+            "bus",
+            "fuel",
+            "parking",
+            "car",
+            "railway",
+            "ferry_terminal",
+            "airport",
+            "aerialway",
+            "harbor",
+            "bicycle"
+          ],
+          "#5b6b78",
+          [
+            "place_of_worship"
+          ],
+          "#8d6e63",
+          [
+            "town_hall",
+            "police",
+            "post",
+            "fire_station",
+            "prison",
+            "embassy",
+            "office",
+            "courthouse"
+          ],
+          "#3f6474",
+          [
+            "bank",
+            "atm",
+            "bureau_de_change"
+          ],
+          "#2e8b8b",
+          [
+            "park",
+            "pitch",
+            "sports_centre",
+            "swimming_pool",
+            "garden",
+            "stadium",
+            "playground",
+            "golf"
+          ],
+          "#3c9a5f",
+          [
+            "lodging",
+            "attraction",
+            "museum",
+            "art_gallery",
+            "monument",
+            "castle",
+            "information"
+          ],
+          "#c2477a",
+          "#7b868c"
+        ],
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.4
+      }
+    },
+    {
+      "id": "area-label-department",
+      "type": "symbol",
+      "source": "haiti-areas",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "level"
+          ],
+          "department"
+        ],
+        [
+          "has",
+          "label"
+        ]
+      ],
+      "minzoom": 0,
+      "layout": {
+        "visibility": "none",
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          11,
+          10,
+          16
+        ],
+        "text-transform": "uppercase",
+        "text-letter-spacing": 0.12,
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#2f4560",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.6
+      }
+    },
+    {
+      "id": "area-label-arrondissement",
+      "type": "symbol",
+      "source": "haiti-areas",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "level"
+          ],
+          "arrondissement"
+        ],
+        [
+          "has",
+          "label"
+        ]
+      ],
+      "minzoom": 7.5,
+      "layout": {
+        "visibility": "none",
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          11,
+          12,
+          14
+        ],
+        "text-transform": "none",
+        "text-letter-spacing": 0.02,
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#2f4560",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.6
+      }
+    },
+    {
+      "id": "area-label-commune",
+      "type": "symbol",
+      "source": "haiti-areas",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "level"
+          ],
+          "commune"
+        ],
+        [
+          "has",
+          "label"
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "visibility": "none",
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          10,
+          13,
+          13
+        ],
+        "text-transform": "none",
+        "text-letter-spacing": 0.02,
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#2f4560",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.6
+      }
+    },
+    {
+      "id": "place-hamlet",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 13,
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "hamlet",
+            "neighbourhood",
+            "quarter",
+            "isolated_dwelling"
+          ]
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          10,
+          17,
+          13
+        ],
+        "text-max-width": 8,
+        "symbol-sort-key": [
+          "to-number",
+          [
+            "get",
+            "rank"
+          ],
+          100
+        ],
+        "visibility": "visible"
+      },
+      "paint": {
+        "text-color": "#4f5c64",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.4
+      }
+    },
+    {
+      "id": "place-village",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 11,
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "village",
+            "suburb"
+          ]
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          10,
+          15,
+          14
+        ],
+        "text-max-width": 8,
+        "symbol-sort-key": [
+          "to-number",
+          [
+            "get",
+            "rank"
+          ],
+          100
+        ],
+        "visibility": "visible"
+      },
+      "paint": {
+        "text-color": "#4f5c64",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.4
+      }
+    },
+    {
+      "id": "place-town",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 9,
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "town"
+          ]
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          11,
+          14,
+          16
+        ],
+        "text-max-width": 8,
+        "symbol-sort-key": [
+          "to-number",
+          [
+            "get",
+            "rank"
+          ],
+          100
+        ],
+        "visibility": "visible"
+      },
+      "paint": {
+        "text-color": "#2b353b",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.4
+      }
+    },
+    {
+      "id": "place-city",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 5,
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "city"
+          ]
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          11,
+          9,
+          15,
+          13,
+          20
+        ],
+        "text-max-width": 8,
+        "symbol-sort-key": [
+          "to-number",
+          [
+            "get",
+            "rank"
+          ],
+          100
+        ],
+        "visibility": "visible"
+      },
+      "paint": {
+        "text-color": "#2b353b",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.4
+      }
+    },
+    {
+      "id": "place-country",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "maxzoom": 8,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "country"
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:latin"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Klokantech Noto Sans Regular"
+        ],
+        "text-size": 14,
+        "text-transform": "uppercase",
+        "text-letter-spacing": 0.25,
+        "visibility": "visible"
+      },
+      "paint": {
+        "text-color": "#4f5c64",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.4
+      }
+    }
+  ]
+}

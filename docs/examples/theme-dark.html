@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>haiti-map example: Dark theme</title>
+    <link rel="stylesheet" href="../../vendor/maplibre-gl/maplibre-gl.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "haiti-map": "../../lib/index.js",
+          "maplibre-gl": "../../vendor/maplibre-gl/maplibre-gl.mjs",
+          "pmtiles": "../../vendor/pmtiles.js",
+          "fflate": "../../vendor/fflate.js"
+        }
+      }
+    </script>
+    <style>
+      html, body, #map { margin: 0; height: 100%; }
+      body { font-family: system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script type="module" data-example>
+      import { createHaitiMap } from "haiti-map";
+
+      const haiti = createHaitiMap("map", { theme: "dark" });
+    </script>
+  </body>
+</html>
