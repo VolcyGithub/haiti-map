@@ -110,7 +110,7 @@ export class LegendControl {
     this.theme = theme;
     if (this.root) this.root.dataset.theme = theme === "dark" ? "dark" : "light";
   }
-  /** @param {{title?: string, items: {color: string, label: string}[], shape?: "square"|"circle", note?: string}} section */
+  /** @param {{title?: string, items: {color: string, label: string}[], shape?: "square"|"circle", note?: string, opacity?: number}} section */
   set(key, section) {
     this.sections.set(key, section);
     this.render();
@@ -125,9 +125,10 @@ export class LegendControl {
   render() {
     if (!this.root) return;
     this.root.innerHTML = [...this.sections.values()]
-      .map(({ title, items, shape, note }) => {
+      .map(({ title, items, shape, note, opacity }) => {
+        const fade = opacity < 1 ? `;opacity:${Number(opacity)}` : "";
         const rows = items
-          .map((item) => `<li><i class="hm-${shape ?? "square"}" style="background:${escapeHtml(item.color)}"></i>${escapeHtml(item.label)}</li>`)
+          .map((item) => `<li><i class="hm-${shape ?? "square"}" style="background:${escapeHtml(item.color)}${fade}"></i>${escapeHtml(item.label)}</li>`)
           .join("");
         return `<section>${title ? `<h3>${escapeHtml(title)}</h3>` : ""}<ul>${rows}</ul>${note ? `<p>${escapeHtml(note)}</p>` : ""}</section>`;
       })

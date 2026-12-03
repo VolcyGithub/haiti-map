@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>haiti-map example: Color points by a field</title>
+    <link rel="stylesheet" href="../../vendor/maplibre-gl/maplibre-gl.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "haiti-map": "../../lib/index.js",
+          "maplibre-gl": "../../vendor/maplibre-gl/maplibre-gl.mjs",
+          "pmtiles": "../../vendor/pmtiles.js",
+          "fflate": "../../vendor/fflate.js"
+        }
+      }
+    </script>
+    <style>
+      html, body, #map { margin: 0; height: 100%; }
+      body { font-family: system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script type="module" data-example>
+      import { createHaitiMap } from "haiti-map";
+
+      const haiti = createHaitiMap("map", { theme: "gray" });
+
+      // A function (or Promise) works as input too: fetch, filter, then hand over the rows
+      await haiti.addData("hospitals", async () => {
+        const rows = await fetch("data/hospitals.json").then((response) => response.json());
+        return rows.filter((row) => ["Nord", "Nord-Est", "Nord-Ouest"].includes(row.department));
+      }, {
+        colorBy: "department",               // text: distinct colors; numbers: a color scale
+        legend: { title: "Department" },
+        popup: true,
+        fit: true,
+      });
+    </script>
+  </body>
+</html>

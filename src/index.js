@@ -10,6 +10,7 @@ import {
   ARCHIVE_BOUNDS,
   AREA_LEVELS,
   LANGUAGES,
+  AREA_DATA_OPACITY,
 } from "./style.js";
 import { createSearch, foldText } from "./search.js";
 import { SearchControl } from "./search-control.js";
@@ -410,6 +411,7 @@ export function createHaitiMap(
         data.legend.set(`areas:${level}`, {
           title: settings.title ?? name,
           items: scale.items,
+          opacity: AREA_DATA_OPACITY, // same look as the colored areas
           note: settings.note ?? `${Object.keys(colorsById).length} / ${areas.filter((f) => f.properties.level === level).length} ${level}s`,
         }, settings.position);
       } else data.legend.delete(`areas:${level}`);

@@ -128,6 +128,8 @@ export function resolveBaseUrl(baseUrl = DEFAULT_BASE_URL) {
 }
 
 // ---------------------------------------------------------------------------------------
+/** Opacity of areas colored with setAreaColors / colorAreasBy (legends use it too). */
+export const AREA_DATA_OPACITY = 0.75;
 const FONT = ["Klokantech Noto Sans Regular"];
 const zoom = (...stops) => ["interpolate", ["exponential", 1.4], ["zoom"], ...stops];
 const linear = (...stops) => ["interpolate", ["linear"], ["zoom"], ...stops];
@@ -217,7 +219,7 @@ export function createLayers({ theme = "light", colors = {}, show, lang = "fr", 
       layout: { visibility: visible(level === finestArea) },
       paint: {
         "fill-color": ["coalesce", ["feature-state", "color"], c.areaFill],
-        "fill-opacity": ["case", ["to-boolean", ["feature-state", "color"]], 0.6, 0.1],
+        "fill-opacity": ["case", ["to-boolean", ["feature-state", "color"]], AREA_DATA_OPACITY, 0.1],
       },
     });
 

@@ -53,6 +53,8 @@
     "build:areas": "node scripts/build-areas.mjs data/boundaries dist/search.json dist/areas.json",
     "build:style": "node scripts/build-map-style.mjs dist/style.json --base=http://localhost:8080/dist",
     "build:site": "node scripts/build-site.mjs --url=https://volcygithub.github.io/haiti-map",
+    "build:docs-data": "node scripts/build-docs-data.mjs dist docs/web/examples/data",
+    "docs:screenshots": "node scripts/capture-docs.mjs",
     "verify": "node scripts/verify-map.mjs data/haiti.mbtiles dist/style.json && node scripts/verify-pmtiles.mjs data/haiti.mbtiles dist/haiti.pmtiles",
     "test": "node --test \"test/*.test.mjs\"",
     "start": "node scripts/serve.mjs"

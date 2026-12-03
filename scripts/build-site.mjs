@@ -89,6 +89,9 @@ writeFileSync(
   ) + "\n",
 );
 
+// Documentation website (docs/web) at /docs.
+execFileSync(process.execPath, [at("scripts", "build-docs.mjs"), site], { stdio: "inherit" });
+
 const sizes = (dir) =>
   readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())

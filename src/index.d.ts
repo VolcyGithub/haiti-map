@@ -320,6 +320,8 @@ export function createHaitiMap(container: string | HTMLElement, options?: HaitiM
 export function registerPmtilesProtocol(): void;
 
 export const DEFAULT_BASE_URL: string;
+/** Opacity of areas colored by data. */
+export const AREA_DATA_OPACITY: number;
 export const HAITI_BOUNDS: Bounds;
 export const ARCHIVE_BOUNDS: [number, number, number, number];
 export const LANGUAGES: Record<Language, string[]>;
@@ -380,7 +382,7 @@ export class LegendControl implements IControl {
   onAdd(): HTMLElement;
   onRemove(): void;
   setTheme(theme: ThemeName): void;
-  set(key: string, section: { title?: string; items: { color: string; label: string }[]; shape?: "square" | "circle"; note?: string }): void;
+  set(key: string, section: { title?: string; items: { color: string; label: string }[]; shape?: "square" | "circle"; note?: string; opacity?: number }): void;
   delete(key: string): void;
   readonly size: number;
 }
