@@ -13,7 +13,7 @@
   <body>
     <a class="skip" href="#content">Ale nan kontni an</a>
     <header class="top">
-      <a class="brand" href="#top">haiti-map <span>dokimantasyon · 0.1.0</span></a>
+      <a class="brand" href="#top">haiti-map <span>dokimantasyon · 0.1.1</span></a>
       <nav aria-label="Sit">
         <a href="../../">Demo</a>
         <a class="hide-sm" href="#reference">Referans API</a>
@@ -313,7 +313,7 @@ await haiti.setAreaColors("commune", { "Jacmel": "#c0392b", "commune:delmas": "#
 });
 await haiti.colorAreasBy("commune", "https://api.example.org/ka.csv", { value: "ka", aggregate: "mean" });
 haiti.clearAreaColors();</code></pre>
-          <p>Li konpare non yo san okipe aksan ak majiskil, epi li pa okipe « Commune de … » devan non an. Non ki pa koresponn ak okenn zòn tounen nan <code>result.unknown</code>, pou ou ka korije yo.</p>
+          <p>Li konpare non yo san okipe aksan ak majiskil, epi li pa okipe « Commune de … » devan non an. Non yon bouk oswa yon vilaj (« Fond des Blancs », « Montrouis ») konte nan zòn ki genyen l lan, gras ak endèks kote yo ki mache san entènèt ; <code>result.places</code> di ki kote chak non te konte. Si plizyè vilaj gen menm non an nan zòn diferan, li pa konte epi li parèt nan <code>result.ambiguous</code> ak zòn sa yo : mete komin nan nan done ou yo. Non li pa jwenn tounen nan <code>result.unknown</code>. <code>{ places: false }</code> anpeche rechèch sa a.</p>
         </section>
 
         <section id="clicks">
@@ -410,7 +410,7 @@ haiti.removeData("kamyon");</code></pre>
                   </tbody>
                 </table>
               </div>
-              <p>Rezilta : <code>{ matched, unknown, key, value, aggregate, values, breaks, colors }</code> ; <code>values</code> bay valè chak zòn dapre id li.</p>
+              <p>Rezilta : <code>{ matched, unknown, places, ambiguous, key, value, aggregate, values, breaks, colors }</code> ; <code>values</code> bay valè chak zòn dapre id li.</p>
             </div>
           </div>
           <div class="api"><p class="sig"><code>haiti.clearAreaColors(level?)</code></p><div><p>Retire koulè zòn yo ak lejann yo (yon nivo, oswa tout).</p></div></div>
@@ -507,7 +507,7 @@ haiti.removeData("kamyon");</code></pre>
         </section>
 
         <footer>
-          <p>haiti-map 0.1.0 · <a href="https://github.com/VolcyGithub/haiti-map">Kòd sous sou GitHub</a> · <a href="https://github.com/VolcyGithub/haiti-map/issues">Siyale yon pwoblèm</a></p>
+          <p>haiti-map 0.1.1 · <a href="https://github.com/VolcyGithub/haiti-map">Kòd sous sou GitHub</a> · <a href="https://github.com/VolcyGithub/haiti-map/issues">Siyale yon pwoblèm</a></p>
         </footer>
       </main>
     </div>

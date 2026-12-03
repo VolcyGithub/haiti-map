@@ -25,6 +25,9 @@ export { createDataLayers, colorScale, formatNumber, LegendControl, rowToHtml, D
 
 let protocolRegistered = false;
 
+/** Kinds of search places that count as towns and villages, biggest first. */
+const SETTLEMENT_KINDS = ["city", "town", "village", "suburb", "quarter", "neighbourhood", "hamlet", "locality"];
+
 /** Let MapLibre read pmtiles:// sources. Safe to call more than once. */
 export function registerPmtilesProtocol() {
   if (protocolRegistered) return;
@@ -190,6 +193,34 @@ export function createHaitiMap(
       const text = String(value);
       return index.get(text) ?? index.get(foldText(text)) ?? index.get(foldText(text.replace(/^(commune|arrondissement|d[ée]partement)( de| du| des)?\s+/i, "")));
     };
+  }
+
+  /**
+   * Find towns and villages by exact name (accents, case and dashes ignored) and the area of
+   * `level` each lies in. Returns name -> { place, area } or, when places with that name lie in
+   * different areas and none stands out, name -> { areas: [area names] }.
+   */
+  async function resolvePlaces(names, level) {
+    const out = new Map();
+    for (const name of names) {
+      const wanted = foldText(name);
+      if (!wanted) continue;
+      const results = await searcher.search(name, { kinds: SETTLEMENT_KINDS, limit: 50 });
+      const located = results
+        .filter((p) => foldText(p.name) === wanted || p.alt.some((a) => foldText(a) === wanted))
+        .map((place) => ({ place, area: areaAt(level, [place.lon, place.lat]) }))
+        .filter((c) => c.area);
+      if (!located.length) continue;
+      const rank = (c) => SETTLEMENT_KINDS.indexOf(c.place.kind);
+      if (new Set(located.map((c) => c.area.properties.id)).size === 1) {
+        out.set(name, located.sort((a, b) => rank(a) - rank(b))[0]);
+        continue;
+      }
+      // Same name in several areas: one city or town wins over villages and hamlets.
+      const big = located.filter((c) => rank(c) <= 1);
+      out.set(name, big.length === 1 ? big[0] : { areas: [...new Set(located.map((c) => c.area.properties.name))] });
+    }
+    return out;
   }
 
   function showLevel(level) {
@@ -372,15 +403,39 @@ export function createHaitiMap(
       const read = (row) => (typeof valueField === "function" ? valueField(row) : valueField ? row[valueField] : 1);
       const groups = new Map();
       const unknown = new Set();
-      for (const row of rows) {
-        const feature = match(row[keyField]);
-        if (!feature) {
-          if (row[keyField] !== undefined && row[keyField] !== "") unknown.add(String(row[keyField]));
-          continue;
-        }
+      const notAreas = new Map(); // name -> rows whose name is not an area
+      const add = (feature, row) => {
         const list = groups.get(feature.properties.id) ?? [];
         list.push(read(row));
         groups.set(feature.properties.id, list);
+      };
+      for (const row of rows) {
+        const feature = match(row[keyField]);
+        if (feature) add(feature, row);
+        else if (row[keyField] !== undefined && row[keyField] !== null && row[keyField] !== "") {
+          const name = String(row[keyField]);
+          notAreas.set(name, [...(notAreas.get(name) ?? []), row]);
+        }
+      }
+      // A town or village name ("Fond des Blancs") counts in the area that contains it.
+      const places = {};
+      const ambiguous = {};
+      const found = notAreas.size && options.places !== false
+        ? await resolvePlaces([...notAreas.keys()], level).catch((error) => {
+            console.warn(`haiti-map: could not look up place names (${error.message})`);
+            return new Map();
+          })
+        : new Map();
+      for (const [name, list] of notAreas) {
+        const result = found.get(name);
+        if (result?.area) {
+          const { place, area } = result;
+          places[name] = { place: place.name, kind: place.kind, lon: place.lon, lat: place.lat, area: area.properties.name, id: area.properties.id };
+          for (const row of list) add(area, row);
+        } else {
+          if (result?.areas) ambiguous[name] = result.areas;
+          unknown.add(name);
+        }
       }
       const numeric = [...groups.values()].flat().every((v) => v === null || v === undefined || v === "" || isNumber(v));
       const how = aggregate ?? (!valueField ? "count" : numeric ? "sum" : "first");
@@ -418,6 +473,8 @@ export function createHaitiMap(
       return {
         matched: Object.keys(colorsById).length,
         unknown: [...unknown],
+        places,
+        ambiguous,
         key: keyField,
         value: typeof valueField === "string" ? valueField : null,
         aggregate: how,

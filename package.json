@@ -1,6 +1,6 @@
 {
   "name": "haiti-map",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Free, offline-capable vector map of Haiti for MapLibre: themes, departments and communes, French/Kreyòl/English labels, offline place search. No API key.",
   "type": "module",
   "license": "MIT",

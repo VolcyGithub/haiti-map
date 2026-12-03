@@ -251,13 +251,22 @@ export interface ColorAreasOptions extends Omit<LoadOptions, "lat" | "lon"> {
   legend?: boolean | LegendOptions;
   /** Number format in the legend. */
   formatValue?: (value: number) => string;
+  /**
+   * Names that are not areas but towns or villages ("Fond des Blancs", "Montrouis") count in the
+   * area that contains them, found with the offline place index. Default true; false turns it off.
+   */
+  places?: boolean;
 }
 
 export interface ColorAreasResult {
   /** Areas colored. */
   matched: number;
-  /** Names in your data that match no area. */
+  /** Names in your data that match no area and no town or village. */
   unknown: string[];
+  /** Names found as a town or village, and the area they were counted in. */
+  places: Record<string, { place: string; kind: string; lon: number; lat: number; area: string; id: string }>;
+  /** Names of places found in several areas, so not counted: name -> those areas. Add the area to your data. */
+  ambiguous: Record<string, string[]>;
   key: string;
   value: string | null;
   aggregate: string;

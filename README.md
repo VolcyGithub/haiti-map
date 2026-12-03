@@ -4,7 +4,7 @@ A free vector map of Haiti that any web, desktop or mobile app can use: **no API
 
 OpenStreetMap data packaged for [MapLibre](https://maplibre.org/), with light, dark and gray themes you can recolor, departments / arrondissements / communes you can fill, click and highlight, your own data as points, clusters, heatmaps, ranges or colored communes, labels in French, Kreyòl or English, and offline place search. Local developers get a real alternative to Google Maps.
 
-> **Status:** early (0.1.0, [on npm](https://www.npmjs.com/package/haiti-map)). **Live demo: https://volcygithub.github.io/haiti-map/** · **Documentation & API, with screenshots and runnable examples — in French (https://volcygithub.github.io/haiti-map/docs/), Kreyòl (…/docs/ht/) and English (…/docs/en/)** — the same address hosts the map files for free, so apps need no setup. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status:** early (0.1.1, [on npm](https://www.npmjs.com/package/haiti-map)). **Live demo: https://volcygithub.github.io/haiti-map/** · **Documentation & API, with screenshots and runnable examples — in French (https://volcygithub.github.io/haiti-map/docs/), Kreyòl (…/docs/ht/) and English (…/docs/en/)** — the same address hosts the map files for free, so apps need no setup. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Use it
 
@@ -130,6 +130,8 @@ Wrapped API answers like `{ data: [...] }` or `{ results: [...] }` are unwrapped
 // Rows with a commune name and a number: added up per commune, colored on a scale, with a legend
 const result = await haiti.colorAreasBy("commune", "https://api.example.org/cases.csv");
 // { matched: 131, unknown: ["Jacmel-Nord"], key: "commune", value: "cases", breaks: [...], colors: [...] }
+// Town and village names count in their commune: "Fond des Blancs" -> Aquin, "Montrouis" -> Arcahaie
+// (result.places). A name shared by villages in several communes is not guessed: result.ambiguous.
 
 await haiti.colorAreasBy("department", { "Ouest": 120, "Nord": 45, "Sud": 30 }, { colors: "blue", legend: { title: "Cases" } });
 

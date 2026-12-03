@@ -13,7 +13,7 @@
   <body>
     <a class="skip" href="#content">Aller au contenu</a>
     <header class="top">
-      <a class="brand" href="#top">haiti-map <span>docs · 0.1.0</span></a>
+      <a class="brand" href="#top">haiti-map <span>docs · 0.1.1</span></a>
       <nav aria-label="Site">
         <a href="../">Démo</a>
         <a class="hide-sm" href="#reference">Référence de l'API</a>
@@ -313,7 +313,7 @@ await haiti.setAreaColors("commune", { "Jacmel": "#c0392b", "commune:delmas": "#
 });
 await haiti.colorAreasBy("commune", "https://api.example.org/cas.csv", { value: "cas", aggregate: "mean" });
 haiti.clearAreaColors();</code></pre>
-          <p>Les noms sont comparés sans accents ni majuscules, et les préfixes « Commune de … » sont ignorés. Les noms qui ne correspondent à aucune zone sont renvoyés dans <code>result.unknown</code>, pour que vous puissiez les corriger.</p>
+          <p>Les noms sont comparés sans accents ni majuscules, et les préfixes « Commune de … » sont ignorés. Un nom de bourg ou de village (« Fond des Blancs », « Montrouis ») est compté dans la zone qui le contient, trouvée avec l'index de lieux hors ligne ; <code>result.places</code> dit où chacun a été compté. Si plusieurs villages portent ce nom dans des zones différentes, il n'est pas compté et apparaît dans <code>result.ambiguous</code> avec ces zones : ajoutez la commune à vos données. Les noms introuvables sont renvoyés dans <code>result.unknown</code>. <code>{ places: false }</code> désactive cette recherche.</p>
         </section>
 
         <section id="clicks">
@@ -410,7 +410,7 @@ haiti.removeData("camions");</code></pre>
                   </tbody>
                 </table>
               </div>
-              <p>Résultat : <code>{ matched, unknown, key, value, aggregate, values, breaks, colors }</code>, où <code>values</code> donne la valeur par id de zone.</p>
+              <p>Résultat : <code>{ matched, unknown, places, ambiguous, key, value, aggregate, values, breaks, colors }</code>, où <code>values</code> donne la valeur par id de zone.</p>
             </div>
           </div>
           <div class="api"><p class="sig"><code>haiti.clearAreaColors(level?)</code></p><div><p>Enlève les couleurs des zones et leur légende (un niveau, ou tous).</p></div></div>
@@ -507,7 +507,7 @@ haiti.removeData("camions");</code></pre>
         </section>
 
         <footer>
-          <p>haiti-map 0.1.0 · <a href="https://github.com/VolcyGithub/haiti-map">Code source sur GitHub</a> · <a href="https://github.com/VolcyGithub/haiti-map/issues">Signaler un problème</a></p>
+          <p>haiti-map 0.1.1 · <a href="https://github.com/VolcyGithub/haiti-map">Code source sur GitHub</a> · <a href="https://github.com/VolcyGithub/haiti-map/issues">Signaler un problème</a></p>
         </footer>
       </main>
     </div>

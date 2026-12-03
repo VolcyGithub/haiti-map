@@ -13,7 +13,7 @@
   <body>
     <a class="skip" href="#content">Skip to content</a>
     <header class="top">
-      <a class="brand" href="#top">haiti-map <span>docs · 0.1.0</span></a>
+      <a class="brand" href="#top">haiti-map <span>docs · 0.1.1</span></a>
       <nav aria-label="Site">
         <a href="../../">Live demo</a>
         <a class="hide-sm" href="#reference">API reference</a>
@@ -313,7 +313,7 @@ await haiti.setAreaColors("commune", { "Jacmel": "#c0392b", "commune:delmas": "#
 });
 await haiti.colorAreasBy("commune", "https://api.example.org/cases.csv", { value: "cases", aggregate: "mean" });
 haiti.clearAreaColors();</code></pre>
-          <p>Names are matched without accents or case, and “Commune de …” prefixes are ignored. Names that match no area are returned in <code>result.unknown</code>, so you can fix them.</p>
+          <p>Names are matched without accents or case, and “Commune de …” prefixes are ignored. A town or village name (“Fond des Blancs”, “Montrouis”) counts in the area that contains it, found with the offline place index; <code>result.places</code> says where each was counted. If villages with that name lie in different areas, it is not counted and shows in <code>result.ambiguous</code> with those areas: add the commune to your data. Names not found are returned in <code>result.unknown</code>. <code>{ places: false }</code> turns this lookup off.</p>
         </section>
 
         <section id="clicks">
@@ -410,7 +410,7 @@ haiti.removeData("trucks");</code></pre>
                   </tbody>
                 </table>
               </div>
-              <p>Result: <code>{ matched, unknown, key, value, aggregate, values, breaks, colors }</code>, where <code>values</code> is the value per area id.</p>
+              <p>Result: <code>{ matched, unknown, places, ambiguous, key, value, aggregate, values, breaks, colors }</code>, where <code>values</code> is the value per area id.</p>
             </div>
           </div>
           <div class="api"><p class="sig"><code>haiti.clearAreaColors(level?)</code></p><div><p>Remove area colors and their legend (one level, or all).</p></div></div>
@@ -507,7 +507,7 @@ haiti.removeData("trucks");</code></pre>
         </section>
 
         <footer>
-          <p>haiti-map 0.1.0 · <a href="https://github.com/VolcyGithub/haiti-map">Source on GitHub</a> · <a href="https://github.com/VolcyGithub/haiti-map/issues">Report a problem</a></p>
+          <p>haiti-map 0.1.1 · <a href="https://github.com/VolcyGithub/haiti-map">Source on GitHub</a> · <a href="https://github.com/VolcyGithub/haiti-map/issues">Report a problem</a></p>
         </footer>
       </main>
     </div>
