@@ -4,7 +4,7 @@ A free vector map of Haiti that any web, desktop or mobile app can use: **no API
 
 OpenStreetMap data packaged for [MapLibre](https://maplibre.org/), with light, dark and gray themes you can recolor, departments / arrondissements / communes you can fill, click and highlight, your own data as points, clusters, heatmaps, ranges or colored communes, labels in French, Kreyòl or English, and offline place search. Local developers get a real alternative to Google Maps.
 
-> **Status:** early (0.1.0, not yet published to npm). **Live demo: https://volcygithub.github.io/haiti-map/** · **Documentation & API, with screenshots and runnable examples: https://volcygithub.github.io/haiti-map/docs/** — the same address hosts the map files for free, so apps need no setup. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status:** early (0.1.0, not yet published to npm). **Live demo: https://volcygithub.github.io/haiti-map/** · **Documentation & API, with screenshots and runnable examples — in French (https://volcygithub.github.io/haiti-map/docs/), Kreyòl (…/docs/ht/) and English (…/docs/en/)** — the same address hosts the map files for free, so apps need no setup. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Use it
 
@@ -197,7 +197,7 @@ TypeScript types are included (`src/index.d.ts`). Ready-made styles for apps not
 | `scripts/serve.mjs` | Small local server with the range requests PMTiles needs. |
 | `test/` | Unit tests (`npm test`). |
 | `demo/` | Demo page built on the package. |
-| `docs/web/` | Documentation website: the page, runnable examples, their screenshots and example data (real OSM places). |
+| `docs/web/` | Documentation website: one page per language (`index.html` French, `ht/` Kreyòl, `en/` English; code comments translated from `code-i18n.json`), runnable examples, their screenshots and example data (real OSM places). |
 | `scripts/build-docs.mjs`, `scripts/capture-docs.mjs`, `scripts/build-docs-data.mjs` | Build the docs into the site; retake the screenshots (`npm run docs:screenshots`, needs Chrome or Edge and `npm start`); rebuild the example data. |
 | `tools/planetiler/` | The converter profile that turns an OSM extract into tiles, and the pinned Planetiler version. |
 | `assets/glyphs/` | Label fonts (Noto Sans), served next to the tiles. |

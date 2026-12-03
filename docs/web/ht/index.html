@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ht" data-copy="Kopye" data-copied="Kopye !" data-copy-label="Kopye kòd la">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>haiti-map · Dokimantasyon ak API</title>
+    <link rel="alternate" hreflang="fr" href="../" />
+    <link rel="alternate" hreflang="ht" href="./" />
+    <link rel="alternate" hreflang="en" href="../en/" />
+    <meta name="description" content="Yon kat vektè Ayiti gratis pou aplikasyon ou : tèm, depatman ak komin, done pa ou an pwen, gwoup, kat chalè ak komin ki gen koulè, rechèch san entènèt. Pa bezwen kle API." />
+    <link rel="stylesheet" href="../docs.css" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Ale nan kontni an</a>
+    <header class="top">
+      <a class="brand" href="#top">haiti-map <span>dokimantasyon · 0.1.0</span></a>
+      <nav aria-label="Sit">
+        <a href="../../">Demo</a>
+        <a class="hide-sm" href="#reference">Referans API</a>
+        <a href="https://github.com/VolcyGithub/haiti-map">GitHub</a>
+      </nav>
+      <div class="langs" role="group" aria-label="Lang">
+        <a href="../" hreflang="fr" lang="fr" title="Français">FR</a>
+        <span aria-current="page" title="Kreyòl ayisyen">KR</span>
+        <a href="../en/" hreflang="en" lang="en" title="English">EN</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="toc" aria-label="Sa ki ladan l">
+        <details open id="toc">
+          <summary>Sa ki ladan l</summary>
+          <h2>Kòmanse</h2>
+          <ul>
+            <li><a href="#start">Premye pa</a></li>
+            <li><a href="#how">Kijan li mache</a></li>
+          </ul>
+          <h2>Gid</h2>
+          <ul>
+            <li><a href="#themes">Tèm ak koulè</a></li>
+            <li><a href="#show">Chwazi sa ki parèt</a></li>
+            <li><a href="#areas">Depatman ak komin</a></li>
+            <li><a href="#labels">Non sou kat la</a></li>
+            <li><a href="#search">Rechèch</a></li>
+          </ul>
+          <h2>Done pa ou</h2>
+          <ul>
+            <li><a href="#data">Mete done</a></li>
+            <li><a href="#data-inputs">Fòma done</a></li>
+            <li><a href="#clusters">Gwoup pwen</a></li>
+            <li><a href="#heatmap">Kat chalè</a></li>
+            <li><a href="#range">Reyon</a></li>
+            <li><a href="#color-by">Koulè dapre yon chan</a></li>
+            <li><a href="#choropleth">Bay komin yo koulè</a></li>
+            <li><a href="#clicks">Klik, bwat enfòmasyon, done an dirèk</a></li>
+          </ul>
+          <h2>Referans API</h2>
+          <ul>
+            <li><a href="#reference">createHaitiMap</a></li>
+            <li><a href="#ref-appearance">Aparans</a></li>
+            <li><a href="#ref-areas">Zòn</a></li>
+            <li><a href="#ref-data">Done</a></li>
+            <li><a href="#ref-search">Rechèch</a></li>
+            <li><a href="#ref-types">Tip ak koulè</a></li>
+            <li><a href="#ref-helpers">Lòt zouti</a></li>
+          </ul>
+          <h2>Plis</h2>
+          <ul>
+            <li><a href="#hosting">Ebèjman ak san entènèt</a></li>
+            <li><a href="#licenses">Lisans</a></li>
+          </ul>
+        </details>
+      </aside>
+
+      <main id="content">
+        <section id="top">
+          <h1>Yon kat Ayiti gratis pou aplikasyon ou</h1>
+          <p class="lead">Yon kat vektè ki soti nan OpenStreetMap, pare pou <a href="https://maplibre.org/">MapLibre</a> : tèm ou ka chanje koulè yo, depatman ak komin ou ka bay koulè epi klike sou yo, done pa ou an pwen, gwoup, kat chalè ak komin ki gen koulè, epi yon rechèch kote ki mache san entènèt.</p>
+          <ul class="facts">
+            <li><strong>Pa bezwen kle API</strong>Pa gen kont, pa gen fakti, pa gen kontè.</li>
+            <li><strong>Mache san entènèt</strong>Mete fichye yo sou sèvè ou oswa sou aparèy la.</li>
+            <li><strong>Fransè, kreyòl, angle</strong>Non yo chanje lang pandan kat la ap mache.</li>
+            <li><strong>Louvri</strong>Kòd MIT ; done OpenStreetMap (ODbL).</li>
+          </ul>
+          <figure class="example alone">
+            <img src="../img/basic.webp" alt="Kat Ayiti ak tèm klè a, avèk depatman, vil ak wout" width="1200" height="720" />
+            <figcaption><span>Kat la jan li ye : <code>createHaitiMap("map")</code></span><a href="../examples/basic.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+        </section>
+
+        <section id="start">
+          <h2>Premye pa</h2>
+          <h3>Nan yon paj, san enstale anyen</h3>
+          <p>Kat la, bibliyotèk la ak MapLibre soti sou sit piblik la. Kole sa a nan yon fichye HTML epi louvri l :</p>
+          <pre class="code"><code class="language-html">&lt;link rel="stylesheet" href="https://volcygithub.github.io/haiti-map/vendor/maplibre-gl/maplibre-gl.css" /&gt;
+&lt;script type="importmap"&gt;
+  {
+    "imports": {
+      "haiti-map": "https://volcygithub.github.io/haiti-map/lib/index.js",
+      "maplibre-gl": "https://volcygithub.github.io/haiti-map/vendor/maplibre-gl/maplibre-gl.mjs",
+      "pmtiles": "https://volcygithub.github.io/haiti-map/vendor/pmtiles.js",
+      "fflate": "https://volcygithub.github.io/haiti-map/vendor/fflate.js"
+    }
+  }
+&lt;/script&gt;
+
+&lt;div id="map" style="height: 500px"&gt;&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import { createHaitiMap } from "haiti-map";
+  const haiti = createHaitiMap("map");
+&lt;/script&gt;</code></pre>
+          <p class="note">Fason sa a toujou chaje dènye vèsyon an : li bon pou eseye ak pou pwototip. Pou yon aplikasyon moun ap itilize toutbon, enstale l (anba a) pou se ou ki deside kilè pou w mete l ajou.</p>
+
+          <h3>Avèk npm ak yon bundler (Vite, webpack, Next.js…)</h3>
+          <p>Li poko sou rejis npm lan. Pandan n ap tann, enstale l dirèk sou GitHub :</p>
+          <pre class="code"><code class="language-bash">npm install maplibre-gl github:VolcyGithub/haiti-map</code></pre>
+          <pre class="code"><code class="language-js">import "maplibre-gl/dist/maplibre-gl.css";
+import { createHaitiMap } from "haiti-map";
+
+const haiti = createHaitiMap("map"); // id yon div ki gen yon wotè, oswa eleman an li menm</code></pre>
+          <p>Ou jwenn kat la sèlman : pa gen bwat rechèch, bouton oswa lejann si ou pa mande yo. Tip TypeScript yo ladan l.</p>
+          <p>Tout opsyon MapLibre yo mache tou (<code>center</code>, <code>zoom</code>, <code>hash</code>, <code>maxBounds</code>…), epi <code>haiti.map</code> se kat MapLibre a pou tout lòt bagay : pwòp kouch ou, makè, evènman.</p>
+        </section>
+
+        <section id="how">
+          <h3>Kijan li mache</h3>
+          <p>Tout peyi a nan yon sèl fichye, <code>haiti.pmtiles</code> (anviwon 74 Mo). Navigatè a telechaje sèlman ti moso ki nesesè pou sa ki sou ekran an, ak senp demann HTTP pa moso (<em>range requests</em>) : nenpòt ebèjman fichye estatik mache, pa bezwen sèvè mozayik. Zòn yo (175 Ko) ak endèks rechèch la (1,7 Mo) telechaje sèlman premye fwa ou sèvi ak yo. Pa defo, tout bagay soti nan kopi piblik gratis la ; bay <code>baseUrl</code> pou sèvi ak pa ou (gade <a href="#hosting">Ebèjman</a>).</p>
+        </section>
+
+        <section id="themes">
+          <h2>Tèm ak koulè</h2>
+          <p>Twa tèm : <code>light</code> (klè, pa defo), <code>dark</code> (fonse) ak <code>gray</code> (gri), yon kat tou dousman pou aplikasyon ki mete pwòp done yo sou li. Chanje nenpòt koulè pou l mache ak desen aplikasyon ou. Done ou, bwat rechèch la ak lejann yo swiv tèm nan.</p>
+          <div class="pair">
+            <figure class="example">
+              <img src="../img/theme-dark.webp" alt="Kat Ayiti ak tèm fonse a" width="1200" height="720" loading="lazy" />
+              <figcaption><code>theme: "dark"</code><a href="../examples/theme-dark.html">An dirèk</a></figcaption>
+            </figure>
+            <figure class="example">
+              <img src="../img/custom-colors.webp" alt="Kat Ayiti ak lanmè ble fonse, tè pal ak wout wouj" width="1200" height="720" loading="lazy" />
+              <figcaption>Koulè pa ou (kòd anba a)<a href="../examples/custom-colors.html">An dirèk</a></figcaption>
+            </figure>
+          </div>
+          <pre data-example="custom-colors"></pre>
+          <p>Chanje yo pandan kat la ap mache ; pwòp kouch ou yo rete :</p>
+          <pre class="code"><code class="language-js">haiti.setTheme("dark");
+haiti.setTheme("light", { accent: "#0077b6" }); // koulè sa yo ranplase sa ou te bay anvan yo
+haiti.setColors({ water: "#a9d6e5" });</code></pre>
+          <p>Gen rakousi ki chanje yon gwoup koulè an menm tan : <code>roads</code>, <code>labels</code>, <code>boundaries</code>, <code>pois</code>, <code>landcover</code>. Tout non koulè yo nan lis <a href="#ref-tokens">koulè yo</a>.</p>
+        </section>
+
+        <section id="show">
+          <h2>Chwazi sa ki parèt</h2>
+          <p>Pati sou yon chwa ki pare deja, <code>full</code> (tout, pa defo), <code>minimal</code> oswa <code>boundaries</code> (limit), epi ajiste l. Pa egzanp, depatman yo sèlman :</p>
+          <figure class="example">
+            <img src="../img/departments.webp" alt="Ayiti ak dis depatman li yo ki gen koulè ak non, san wout" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Depatman yo sèlman</span><a href="../examples/departments.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="departments"></pre>
+          <pre class="code"><code class="language-js">createHaitiMap("map", {
+  show: {
+    preset: "minimal",
+    roads: true,
+    buildings: "3d",                      // true oswa "2d", "3d", false
+    pois: ["health", "education"],        // true, false, oswa kategori
+    boundaries: ["department", "commune"],
+    areas: ["commune"],                   // zòn ak non ou ka bay koulè epi klike
+  },
+});
+
+haiti.setShow("full"); // chanje l nenpòt lè</code></pre>
+          <p>Tout chwa yo nan tablo <a href="#ref-show">opsyon afichaj</a> yo.</p>
+        </section>
+
+        <section id="areas">
+          <h2>Depatman, awondisman ak komin</h2>
+          <p>10 depatman, 42 awondisman ak 140 komin, ak non yo byen ekri (avèk aksan) ak zòn ki pi gwo yo fè pati. Fè yo parèt, mete youn an evidans, reyaji lè moun klike, oswa ba yo pwòp koulè ou.</p>
+          <figure class="example">
+            <img src="../img/communes.webp" alt="Komin nan sid Ayiti, komin Jakmèl an evidans" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Komin yo, Jakmèl an evidans</span><a href="../examples/communes.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="communes"></pre>
+          <pre class="code"><code class="language-js">const komin = await haiti.getAreas("commune");                // [{ id, name, arrondissement, department, bounds }, …]
+const zon = await haiti.getArea("department", "grand anse");  // li pa okipe aksan ak majiskil
+const isit = await haiti.getAreaAt("commune", -72.53, 18.23); // komin ki gen pwen sa a : Jacmel
+
+await haiti.setAreaColors("commune", { "Jacmel": "#c0392b", "commune:delmas": "#2980b9" });</code></pre>
+          <p>Chak zòn gen yon <code>id</code> ki pa chanje, tankou <code>commune:cap-haitien</code>. Pou bay zòn yo koulè dapre yon tablo chif, sèvi ak <a href="#choropleth"><code>colorAreasBy</code></a>.</p>
+        </section>
+
+        <section id="labels">
+          <h2>Non sou kat la</h2>
+          <p>Fransè (pa defo), kreyòl oswa angle. Lè yon non pa egziste nan yon lang, kat la mete non fransè a, sinon non lokal la. Non kreyòl yo soti nan OpenStreetMap (<code>name:ht</code>) : ajoute yo la a epi y ap parèt lè kat la mete ajou.</p>
+          <figure class="example">
+            <img src="../img/labels-kreyol.webp" alt="Zòn Pòtoprens ak non yo an kreyòl" width="1200" height="720" loading="lazy" />
+            <figcaption><span><code>lang: "ht"</code></span><a href="../examples/labels-kreyol.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="labels-kreyol"></pre>
+          <pre class="code"><code class="language-js">haiti.setLanguage("en");</code></pre>
+        </section>
+
+        <section id="search">
+          <h2>Rechèch</h2>
+          <p>Anviwon 109 000 kote, lari ak pwen enterè, ou chèche yo nan navigatè a : pa bezwen sèvè, epi li mache san entènèt depi li fin chaje. Li pa okipe aksan ak majiskil, epi li konnen lòt fason pou ekri non yo (<code>okap</code>, <code>potoprens</code>, <code>jakmèl</code>) ; kowòdone tankou <code>18.54, -72.33</code> mache tou. Rezilta ki toupre sa ki sou ekran an vin an premye.</p>
+          <figure class="example">
+            <img src="../img/search.webp" alt="Okap ak yon makè, jwenn lè w chèche okap, ak bwat rechèch la anwo a goch" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Rechèch « okap », ak bwat rechèch la (li pa obligatwa)</span><a href="../examples/search.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="search"></pre>
+          <p>Bwat rechèch la pa obligatwa, epi ou ka chanje aparans li ak varyab CSS (<code>--hm-bg</code>, <code>--hm-text</code>, <code>--hm-accent</code>, <code>--hm-radius</code>, <code>--hm-width</code>, <code>--hm-font</code>…). Pou chèche san kat (Node, yon worker, yon sèvè), sèvi ak <a href="#ref-search"><code>createSearch</code></a>.</p>
+        </section>
+
+        <section id="data">
+          <h2>Mete done pa ou sou kat la</h2>
+          <p>Bay <code>addData</code> yon non, done ou jan ou genyen yo a, ak fason pou desine yo. Li jwenn kowòdone yo, li desine pwen, liy oswa zòn yo anba non kote yo, epi li kenbe yo lè ou chanje tèm nan oswa sa ki parèt.</p>
+          <figure class="example">
+            <img src="../img/points-csv.webp" alt="Lopital ak klinik nan Sid-Ès an pwen ak non yo sou yon kat gri" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Pwen ki soti nan yon fichye CSV, ak non ak bwat enfòmasyon</span><a href="../examples/points-csv.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="points-csv"></pre>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col"><code>as</code></th><th scope="col">Sa li desine</th></tr></thead>
+              <tbody>
+                <tr><td><code>"auto"</code></td><td>Pa defo. Pwen, liy oswa zòn dapre jeyometri a ; gwoup lè gen plis pase 2 000 pwen.</td></tr>
+                <tr><td><code>"points"</code></td><td>Pwen : <code>color</code>, <code>colorBy</code>, <code>size</code>, <code>sizeBy</code>, <code>label</code>.</td></tr>
+                <tr><td><code>"clusters"</code></td><td>Pwen ki toupre youn lòt mete ansanm ak kantite yo ; klike sou yon gwoup pou zoume sou li.</td></tr>
+                <tr><td><code>"heatmap"</code></td><td>Kat chalè (kote ki gen anpil) ; li tounen pwen apati zoom 13. <code>weight</code>, <code>colors</code>.</td></tr>
+                <tr><td><code>"range"</code></td><td>Yon sèk <code>radius</code> mèt, mezire atè a, toutotou chak pwen.</td></tr>
+                <tr><td><code>"lines"</code></td><td>Wout ak tras (GeoJSON, GPX, KML) : <code>color</code>, <code>width</code>.</td></tr>
+                <tr><td><code>"areas"</code></td><td>Zòn ak poligòn, plen ak kontou.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="data-inputs">
+          <h3>Fòma done</h3>
+          <p>Bay done yo menm, yon URL, yon Promise, oswa yon fonksyon ki bay youn nan yo.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Ou genyen</th><th scope="col">Sa pou ou bay</th></tr></thead>
+              <tbody>
+                <tr><td>Liy ki soti nan yon API</td><td><code>[{ name, lat, lon }, …]</code>. Li jwenn chan kowòdone yo : <code>lat</code>/<code>lon</code>, <code>latitude</code>/<code>longitude</code>, <code>lng</code>, <code>x</code>/<code>y</code>, anndan yon lòt chan (<code>location: { lat, lng }</code>), yon tablo <code>[lon, lat]</code>, oswa tèks <code>"18.54, -72.33"</code>. Chif ki ekri tankou tèks mache.</td></tr>
+                <tr><td>Yon repons API ki vlope</td><td><code>{ data: [...] }</code>, <code>{ results: [...] }</code> : li devlope l pou kont li. Sinon, di kote : <code>{ path: "data.items" }</code>.</td></tr>
+                <tr><td>GeoJSON</td><td>FeatureCollection, Feature, yon jeyometri, oswa yon lis Feature.</td></tr>
+                <tr><td>CSV</td><td>Vigil, pwen vigil oswa tabilasyon ; chan ant gimè ; vigil pou desimal (<code>18,54</code>) ; mak Excel mete nan kòmansman fichye a. Kòd tankou <code>007</code> rete tèks.</td></tr>
+                <tr><td>GPX</td><td>Pwen pasaj yo tounen pwen ; tras ak itinerè yo tounen liy.</td></tr>
+                <tr><td>KML (Google Earth, My Maps)</td><td>Make ak pwen, liy, poligòn ak chan <code>ExtendedData</code>.</td></tr>
+                <tr><td>Yon URL</td><td>Fòma a soti nan ekstansyon an oswa nan kontni an. Antèt oswa cookies : <code>{ fetchOptions: { headers } }</code>.</td></tr>
+                <tr><td>Yon fonksyon oswa yon Promise</td><td><code>() =&gt; fetch(url).then((r) =&gt; r.json())</code>. Avèk <code>refresh</code>, li rele fonksyon an ankò.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Liy ki pa gen kowòdone ki bon yo sote epi li konte yo (<code>handle.skipped</code>). Lè latitid ak lonjitid yo envèse, li korije yo pou pwen ann Ayiti (<code>handle.swapped</code>). Lòt non pou chan kowòdone yo : <code>{ lat: "y_coord", lon: "x_coord" }</code>. Li poko li fichye Excel ak shapefile : anrejistre yo an CSV oswa GeoJSON anvan.</p>
+        </section>
+
+        <section id="clusters">
+          <h3>Gwoup pwen</h3>
+          <p>Lè gen anpil pwen : pwen ki toupre youn lòt mete ansanm ak kantite yo, epi lè w klike sou yon gwoup, li zoume sou li.</p>
+          <figure class="example">
+            <img src="../img/clusters.webp" alt="Sèk zoranj ak kantite lopital ak klinik toupatou ann Ayiti" width="1200" height="720" loading="lazy" />
+            <figcaption><span>1 360 lopital ak klinik (OpenStreetMap) nan yon tablo JSON</span><a href="../examples/clusters.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="clusters"></pre>
+        </section>
+
+        <section id="heatmap">
+          <h3>Kat chalè</h3>
+          <p>Li montre kote ki gen anpil pwen. Bay pwen yo yon pwa ak <code>weight: "eleve"</code>, chwazi yon echèl koulè ak <code>colors: "blue"</code>, epi regle <code>intensity</code> ak <code>heatRadius</code>.</p>
+          <figure class="example">
+            <img src="../img/heatmap.webp" alt="Kat chalè lekòl ann Ayiti, plis toupre Pòtoprens ak Okap" width="1200" height="720" loading="lazy" />
+            <figcaption><span>4 789 lekòl (OpenStreetMap)</span><a href="../examples/heatmap.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="heatmap"></pre>
+        </section>
+
+        <section id="range">
+          <h3>Reyon</h3>
+          <p>Yon sèk distans tout bon toutotou chak pwen : zòn sèvis, zòn livrezon, zòn kouvèti. <code>radius</code> an mèt : yon chif, non yon chan (<code>"reyon_m"</code>) oswa yon fonksyon liy lan.</p>
+          <figure class="example">
+            <img src="../img/range.webp" alt="Sèk 5 kilomèt toutotou lopital ak klinik nan zòn Pòtoprens" width="1200" height="720" loading="lazy" />
+            <figcaption><span>5 km toutotou chak lopital ak klinik</span><a href="../examples/range.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="range"></pre>
+        </section>
+
+        <section id="color-by">
+          <h3>Koulè dapre yon chan</h3>
+          <p><code>colorBy</code> pran koulè yo nan yon chan : koulè diferan pou tèks, yon echèl koulè pou chif (klas pa kantil pa defo). Li ajoute yon lejann. Pou gwosè pwen yo dapre yon chif : <code>sizeBy</code>.</p>
+          <figure class="example">
+            <img src="../img/color-by.webp" alt="Lopital nan twa depatman nò yo, ak koulè dapre depatman, avèk yon lejann" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Koulè dapre depatman ; done yo soti nan yon fonksyon async</span><a href="../examples/color-by.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="color-by"></pre>
+          <pre class="code"><code class="language-js">// Koulè pa ou : yon objè { valè: koulè } (lòt valè yo an gri), yon lis, oswa yon echèl
+{ colorBy: "eta", colors: { ouvè: "#2a9d8f", fèmen: "#e76f51" } }
+{ colorBy: "kabann", colors: "blue", classes: 5, method: "equal" }
+{ color: (row) =&gt; (row.ijan ? "#d62828" : "#457b9d") }</code></pre>
+        </section>
+
+        <section id="choropleth">
+          <h3>Bay komin yo koulè dapre done ou</h3>
+          <p><code>colorAreasBy</code> plen depatman, awondisman oswa komin apati yon tablo : liy ak non yon zòn ak yon chif, yon objè <code>{ "Jacmel": 12, … }</code>, CSV, JSON oswa yon URL. Li jwenn chan yo pou kont li. Lè gen plizyè liy pou menm zòn nan, li adisyone yo ; si pa gen chan chif, li konte liy yo.</p>
+          <figure class="example">
+            <img src="../img/choropleth.webp" alt="Komin Ayiti ak koulè dapre kantite lopital ak klinik, avèk yon lejann" width="1200" height="720" loading="lazy" />
+            <figcaption><span>Lopital ak klinik pa komin</span><a href="../examples/choropleth.html">Wè egzanp lan k ap mache</a></figcaption>
+          </figure>
+          <pre data-example="choropleth"></pre>
+          <pre class="code"><code class="language-js">await haiti.colorAreasBy("department", { "Ouest": 120, "Nord": 45, "Sud": 30 }, {
+  colors: "blue",
+  legend: { title: "Ka" },
+});
+await haiti.colorAreasBy("commune", "https://api.example.org/ka.csv", { value: "ka", aggregate: "mean" });
+haiti.clearAreaColors();</code></pre>
+          <p>Li konpare non yo san okipe aksan ak majiskil, epi li pa okipe « Commune de … » devan non an. Non ki pa koresponn ak okenn zòn tounen nan <code>result.unknown</code>, pou ou ka korije yo.</p>
+        </section>
+
+        <section id="clicks">
+          <h3>Klik, bwat enfòmasyon ak done an dirèk</h3>
+          <pre class="code"><code class="language-js">import { escapeHtml } from "haiti-map";
+
+// popup: true montre chan liy lan nan yon tablo (an sekirite) ; oswa voye pwòp HTML ou
+haiti.addData("sit", rows, { popup: (row) =&gt; `&lt;b&gt;${escapeHtml(row.name)}&lt;/b&gt;&lt;br&gt;${row.kabann} kabann` });
+
+// Liy orijinal ou a, ak tout chan ki anndan l
+haiti.onDataClick("sit", (row, event) =&gt; louvriFich(row.id));
+
+// An dirèk : li rele fonksyon an chak 30 segonn (li kanpe lè paj la kache)
+const kamyon = await haiti.addData("kamyon", () =&gt; fetch("/api/kamyon").then((r) =&gt; r.json()), {
+  refresh: 30,
+  label: "plak",
+});
+kamyon.update(nouvoLiy); // oswa ranplase done yo ou menm
+haiti.removeData("kamyon");</code></pre>
+          <p class="note">Bwat enfòmasyon ou fè ak pwòp fonksyon ou se HTML : pase tèks ki soti nan itilizatè oswa nan lòt sistèm nan <code>escapeHtml</code>, jan sa fèt anwo a.</p>
+        </section>
+
+        <section id="reference">
+          <h2>Referans API</h2>
+          <div class="api">
+            <p class="sig"><code>createHaitiMap(container, options?)</code> <span class="ret">→ HaitiMap</span></p>
+            <div>
+              <p><code>container</code> : yon eleman oswa id li. Ba l yon wotè.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Opsyon</th><th scope="col">Pa defo</th><th scope="col">Sa li fè</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>theme</code></td><td><code>"light"</code></td><td><code>"light"</code>, <code>"dark"</code>, <code>"gray"</code>.</td></tr>
+                    <tr><td><code>colors</code></td><td><code>{}</code></td><td>Koulè pou ranplase : nenpòt <a href="#ref-tokens">non koulè</a> oswa rakousi.</td></tr>
+                    <tr><td><code>show</code></td><td><code>"full"</code></td><td>Yon chwa ki pare oswa <a href="#ref-show">opsyon afichaj</a>.</td></tr>
+                    <tr><td><code>lang</code></td><td><code>"fr"</code></td><td><code>"fr"</code>, <code>"ht"</code>, <code>"en"</code>.</td></tr>
+                    <tr><td><code>searchControl</code></td><td><code>false</code></td><td><code>true</code>, oswa <a href="#ref-search">opsyon bwat rechèch la</a>.</td></tr>
+                    <tr><td><code>baseUrl</code></td><td>kopi piblik la</td><td>Kote <code>haiti.pmtiles</code>, <code>glyphs/</code>, <code>areas.json</code> ak <code>search.json</code> ye.</td></tr>
+                    <tr><td>tout lòt bagay</td><td></td><td>Li pase bay <code>Map</code> MapLibre a : <code>center</code>, <code>zoom</code>, <code>bounds</code>, <code>hash</code>, <code>attributionControl</code>… San <code>center</code> ni <code>bounds</code>, kat la montre tout Ayiti.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="api">
+            <p class="sig"><code>haiti.map</code> <span class="ret">Map MapLibre</span></p>
+            <div><p>Kat MapLibre a, pou tout lòt bagay. <code>haiti.remove()</code> retire kat la epi libere sa li t ap itilize.</p></div>
+          </div>
+
+          <h3 id="ref-appearance">Aparans</h3>
+          <div class="api"><p class="sig"><code>haiti.setTheme(theme, colors?)</code></p><div><p>Chanje tèm ; <code>colors</code> ranplase koulè ou te bay anvan yo. Kouch ou yo rete.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.setColors(colors)</code></p><div><p>Ranplase koulè pèsonèl yo sou tèm kounye a.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.setShow(show)</code></p><div><p>Non yon chwa ki pare oswa <a href="#ref-show">opsyon afichaj</a>.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.setLanguage(lang)</code></p><div><p><code>"fr"</code>, <code>"ht"</code> oswa <code>"en"</code>.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.theme</code>, <code>haiti.language</code>, <code>haiti.show</code></p><div><p>Reglaj kounye a (pou li sèlman).</p></div></div>
+
+          <h4 id="ref-show">Opsyon afichaj</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Opsyon</th><th scope="col">Valè</th></tr></thead>
+              <tbody>
+                <tr><td><code>preset</code></td><td><code>"full"</code> : tout. <code>"minimal"</code> : san vejetasyon, kay, pwen enterè ni non lari ; limit peyi a ak depatman yo. <code>"boundaries"</code> : tè, dlo ak depatman ak koulè sèlman.</td></tr>
+                <tr><td><code>landcover</code>, <code>water</code>, <code>roads</code>, <code>roadLabels</code>, <code>places</code>, <code>areaLabels</code></td><td><code>true</code> / <code>false</code></td></tr>
+                <tr><td><code>buildings</code></td><td><code>true</code> oswa <code>"2d"</code>, <code>"3d"</code>, <code>false</code></td></tr>
+                <tr><td><code>pois</code></td><td><code>true</code>, <code>false</code>, oswa kategori : <code>health</code> (sante), <code>education</code> (lekòl), <code>food</code> (manje), <code>shop</code> (komès), <code>transport</code>, <code>worship</code> (legliz, tanp), <code>government</code> (leta), <code>money</code> (bank), <code>leisure</code> (lwazi), <code>tourism</code> (touris), <code>other</code> (lòt)</td></tr>
+                <tr><td><code>boundaries</code></td><td>Liy : <code>country</code>, <code>department</code> (tout zoom), <code>arrondissement</code>, <code>commune</code> (zoom 10+), <code>section</code> (zoom 12+). Pa defo : peyi, depatman, komin.</td></tr>
+                <tr><td><code>areas</code></td><td>Zòn ak non, plen, ak etikèt, ou ka klike sou yo : <code>department</code>, <code>arrondissement</code>, <code>commune</code>. Pa defo : okenn.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="ref-areas">Zòn</h3>
+          <div class="api"><p class="sig"><code>haiti.getAreas(level)</code> <span class="ret">→ Promise&lt;Area[]&gt;</span></p><div><p>Tout zòn yon nivo : <code>"department"</code>, <code>"arrondissement"</code> oswa <code>"commune"</code>.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.getArea(level, nameOrId)</code> <span class="ret">→ Promise&lt;Area&gt;</span></p><div><p>Yon zòn ; li pa okipe aksan ak majiskil. Li echwe si zòn nan pa egziste.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.getAreaAt(level, lon, lat)</code> <span class="ret">→ Promise&lt;Area | null&gt;</span></p><div><p>Zòn ki gen yon pwen ladan l (oswa <code>getAreaAt(level, [lon, lat])</code>) ; <code>null</code> nan lanmè oswa andeyò Ayiti.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.highlightArea(level, nameOrId, { fit = true, padding = 40 }?)</code> <span class="ret">→ Promise&lt;Area&gt;</span></p><div><p>Trase kontou yon zòn epi zoume sou li. <code>haiti.clearHighlight()</code> retire kontou a.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.setAreaColors(level, { nonOswaId: koulè })</code> <span class="ret">→ Promise&lt;{ colored, unknown }&gt;</span></p><div><p>Plen zòn yo ak koulè ou. Li ranplase koulè nivo sa a te genyen anvan epi li fè nivo a parèt.</p></div></div>
+          <div class="api">
+            <p class="sig"><code>haiti.colorAreasBy(level, input, options?)</code> <span class="ret">→ Promise&lt;ColorAreasResult&gt;</span></p>
+            <div>
+              <p>Bay zòn yo koulè dapre done, ak yon lejann. <code>input</code> : liy, <code>{ non: valè }</code>, tèks CSV oswa JSON, yon URL, yon Promise oswa yon fonksyon.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Opsyon</th><th scope="col">Sa li fè</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>key</code></td><td>Chan ki gen non oswa id zòn nan. Li jwenn li pou kont li si ou pa bay li.</td></tr>
+                    <tr><td><code>value</code></td><td>Chan oswa fonksyon ki bay valè a. Li jwenn li pou kont li (li pa pran kowòdone ak id) ; <code>null</code> pou konte liy yo.</td></tr>
+                    <tr><td><code>aggregate</code></td><td><code>"sum"</code> (chif), <code>"count"</code> (san valè), <code>"first"</code> (tèks), <code>"mean"</code>, <code>"min"</code>, <code>"max"</code>.</td></tr>
+                    <tr><td><code>colors</code></td><td>Echèl : <code>"orange"</code> (pa defo), <code>"red"</code>, <code>"blue"</code>, <code>"green"</code>, <code>"purple"</code>, oswa lis pa ou, soti klè rive fonse. Pou valè an tèks : yon lis oswa <code>{ valè: koulè }</code>.</td></tr>
+                    <tr><td><code>classes</code>, <code>method</code></td><td>Kantite klas (5) ; <code>"quantile"</code> (pa defo) oswa <code>"equal"</code> (entèval egal).</td></tr>
+                    <tr><td><code>legend</code></td><td><code>true</code>, <code>false</code>, oswa <code>{ title, note, position }</code>.</td></tr>
+                    <tr><td><code>formatValue</code></td><td>Fason pou ekri chif yo nan lejann nan.</td></tr>
+                    <tr><td><code>format</code>, <code>path</code>, <code>fetchOptions</code></td><td>Menm jan ak <a href="#ref-data">addData</a>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Rezilta : <code>{ matched, unknown, key, value, aggregate, values, breaks, colors }</code> ; <code>values</code> bay valè chak zòn dapre id li.</p>
+            </div>
+          </div>
+          <div class="api"><p class="sig"><code>haiti.clearAreaColors(level?)</code></p><div><p>Retire koulè zòn yo ak lejann yo (yon nivo, oswa tout).</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.onAreaClick(callback)</code> <span class="ret">→ stop()</span></p><div><p><code>callback(area, event)</code> chak fwa moun klike sou nivo ki pi piti ki parèt la. Apre <code>colorAreasBy</code>, <code>area.value</code> gen valè zòn nan.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.loadAreas()</code> <span class="ret">→ Promise&lt;number&gt;</span></p><div><p>Telechaje zòn yo kounye a olye de premye fwa ou bezwen yo.</p></div></div>
+
+          <h3 id="ref-data">Done</h3>
+          <div class="api">
+            <p class="sig"><code>haiti.addData(id, input, options?)</code> <span class="ret">→ Promise&lt;DataHandle&gt;</span></p>
+            <div>
+              <p>Desine done ou. <code>id</code> : nenpòt non san <code>:</code> ; si ou sèvi ak menm id la ankò, li ranplase done yo. <code>input</code> : gade <a href="#data-inputs">fòma done</a> yo.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Opsyon</th><th scope="col">Sa li fè</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>as</code></td><td><code>"auto"</code>, <code>"points"</code>, <code>"clusters"</code>, <code>"heatmap"</code>, <code>"range"</code>, <code>"lines"</code>, <code>"areas"</code>.</td></tr>
+                    <tr><td><code>color</code></td><td>Yon koulè, oswa <code>(row) =&gt; koulè</code>. Pa defo : koulè aksan tèm nan.</td></tr>
+                    <tr><td><code>colorBy</code>, <code>colors</code>, <code>classes</code>, <code>method</code></td><td>Koulè dapre yon chan oswa yon fonksyon ; echèl oswa palèt menm jan ak <code>colorAreasBy</code>.</td></tr>
+                    <tr><td><code>legend</code></td><td><code>true</code> pa defo ak <code>colorBy</code>. Oswa <code>{ title, position }</code>.</td></tr>
+                    <tr><td><code>size</code>, <code>sizeBy</code>, <code>sizeRange</code></td><td>Reyon pwen yo an piksèl (6), oswa gwosè dapre yon chif, ant <code>[4, 18]</code>.</td></tr>
+                    <tr><td><code>label</code></td><td>Tèks bò kote pwen yo : yon chan oswa yon fonksyon.</td></tr>
+                    <tr><td><code>radius</code></td><td>Reyon : mèt (chif, chan oswa fonksyon). 1000 pa defo.</td></tr>
+                    <tr><td><code>weight</code>, <code>intensity</code>, <code>heatRadius</code></td><td>Kat chalè : chan pou pwa ; fòs (0,15) ; reyon an piksèl nan zoom 6 ak 14 (<code>[5, 28]</code>).</td></tr>
+                    <tr><td><code>width</code>, <code>opacity</code></td><td>Lajè liy yo (3) ak opasite.</td></tr>
+                    <tr><td><code>popup</code></td><td><code>true</code> pou yon tablo liy lan, oswa <code>(row, feature) =&gt; html | eleman</code>.</td></tr>
+                    <tr><td><code>refresh</code>, <code>onRefresh</code>, <code>onError</code></td><td>Rechaje chak N segonn, li kanpe lè paj la kache.</td></tr>
+                    <tr><td><code>fit</code></td><td>Zoume sou done yo lè yo fin chaje (<code>true</code> oswa opsyon fitBounds).</td></tr>
+                    <tr><td><code>lat</code>, <code>lon</code>, <code>path</code>, <code>format</code></td><td>Non chan kowòdone yo ; kote liy yo ye nan yon repons ; fòma a (<code>geojson</code>, <code>json</code>, <code>csv</code>, <code>gpx</code>, <code>kml</code>) si li pa jwenn li.</td></tr>
+                    <tr><td><code>fetchOptions</code></td><td>Pou URL : antèt, idantifyan…</td></tr>
+                    <tr><td><code>clusterRadius</code>, <code>attribution</code></td><td>Gwosè gwoup yo an piksèl (50) ; kredi pou done ou, ki parèt ak kredi kat la.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>DataHandle</strong> : <code>id</code>, <code>display</code>, <code>count</code>, <code>skipped</code>, <code>swapped</code>, <code>bounds</code>, <code>rows</code> (liy orijinal ou yo), <code>update(input?)</code>, <code>remove()</code>.</p>
+            </div>
+          </div>
+          <div class="api"><p class="sig"><code>haiti.updateData(id, input?)</code> <span class="ret">→ Promise&lt;DataHandle&gt;</span></p><div><p>Rechaje apati URL la oswa fonksyon an, oswa ranplase done yo. Opsyon afichaj yo rete.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.removeData(id)</code>, <code>haiti.getData(id)</code></p><div><p>Retire yon seri done ak kouch li yo ak lejann li ; jwenn handle li (oswa <code>null</code>).</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.onDataClick(id, callback)</code> <span class="ret">→ stop()</span></p><div><p><code>callback(row, event, feature)</code> ak liy orijinal ou a.</p></div></div>
+          <p>Kouch yo rele <code>data:&lt;id&gt;:circle</code>, <code>:fill</code>, <code>:line</code>, <code>:cluster</code>, <code>:heat</code> ak <code>:label</code>, epi sous la rele <code>data:&lt;id&gt;</code>, si ou vle ajiste yo ak MapLibre.</p>
+
+          <h3 id="ref-search">Rechèch</h3>
+          <div class="api"><p class="sig"><code>haiti.search(query, { limit, kinds, near }?)</code> <span class="ret">→ Promise&lt;Place[]&gt;</span></p><div><p>Rechèch san entènèt. Rezilta ki toupre mitan kat la vin an premye ; <code>kinds</code> filtre, pa egzanp <code>["hospital", "school"]</code>.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.showPlace(place, { zoom, animate }?)</code></p><div><p>Ale sou yon rezilta (oswa nenpòt <code>{ lon, lat }</code>) epi make l. <code>haiti.clearPlace()</code> retire mak la.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.loadSearch()</code> <span class="ret">→ Promise&lt;number&gt;</span></p><div><p>Telechaje endèks la kounye a (1,7 Mo konprese) olye de premye rechèch la.</p></div></div>
+          <div class="api"><p class="sig"><code>haiti.addSearchControl({ position, placeholder, limit, onSelect }?)</code></p><div><p>Ajoute bwat rechèch la (anwo a goch pa defo). <code>haiti.removeSearchControl()</code> retire l.</p></div></div>
+          <div class="api"><p class="sig"><code>createSearch({ baseUrl, url, fetch }?)</code> <span class="ret">→ { search, load, ready }</span></p><div><p>Rechèch san kat : Node, worker, sèvè. Ou ka jwenn li tou ak <code>import { createSearch } from "haiti-map/search"</code>.</p></div></div>
+
+          <h3 id="ref-types">Tip ak koulè</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Tip</th><th scope="col">Chan</th></tr></thead>
+              <tbody>
+                <tr><td><code>Area</code></td><td><code>id</code> (<code>"commune:jacmel"</code>), <code>level</code>, <code>name</code>, <code>arrondissement</code>, <code>department</code>, <code>bounds</code> <code>[[lwès, sid], [lès, nò]]</code></td></tr>
+                <tr><td><code>Place</code></td><td><code>name</code>, <code>alt</code> (lòt non), <code>kind</code> (<code>"city"</code>, <code>"hospital"</code>, <code>"Street / road"</code>…), <code>source</code>, <code>lon</code>, <code>lat</code>, <code>zoom</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4 id="ref-tokens">Non koulè yo</h4>
+          <p class="tokens"><code>water</code> <code>waterLine</code> <code>waterLabel</code> <code>land</code> <code>wood</code> <code>grass</code> <code>farmland</code> <code>wetland</code> <code>sand</code> <code>park</code> <code>residential</code> <code>industrial</code> <code>institutional</code> <code>cemetery</code> <code>aeroway</code> <code>building</code> <code>buildingOutline</code> <code>roadCasing</code> <code>roadMotorway</code> <code>roadTrunk</code> <code>roadPrimary</code> <code>roadSecondary</code> <code>roadTertiary</code> <code>roadMinor</code> <code>roadPath</code> <code>rail</code> <code>ferry</code> <code>boundaryCountry</code> <code>boundaryDepartment</code> <code>boundaryArrondissement</code> <code>boundaryCommune</code> <code>boundarySection</code> <code>label</code> <code>labelMinor</code> <code>labelHalo</code> <code>roadLabel</code> <code>areaFill</code> <code>areaLine</code> <code>areaLabel</code> <code>highlight</code> <code>accent</code> <code>poiHealth</code> <code>poiEducation</code> <code>poiFood</code> <code>poiShop</code> <code>poiTransport</code> <code>poiWorship</code> <code>poiGovernment</code> <code>poiMoney</code> <code>poiLeisure</code> <code>poiTourism</code> <code>poiOther</code></p>
+          <p>Valè yon tèm : <code>THEMES.dark.water</code>.</p>
+
+          <h3 id="ref-helpers">Lòt zouti</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Zouti</th><th scope="col">Sa li fè</th></tr></thead>
+              <tbody>
+                <tr><td><code>createStyle({ theme, colors, show, lang, baseUrl })</code></td><td>Stil MapLibre a sèlman, pou pwòp montaj ou. Rele <code>registerPmtilesProtocol()</code> anvan.</td></tr>
+                <tr><td><code>loadData(input, options)</code>, <code>loadRows</code>, <code>toFeatureCollection</code></td><td>Li nenpòt done epi fè l tounen GeoJSON (oswa liy). San kat : li mache nan Node ak worker.</td></tr>
+                <tr><td><code>parseCsv</code>, <code>parseGpx</code>, <code>parseKml</code></td><td>Lektè fòma yo poukont yo.</td></tr>
+                <tr><td><code>circlePolygon([lon, lat], mèt)</code>, <code>distance(a, b)</code></td><td>Yon sèk distans tout bon tankou yon Polygon ; distans an mèt ant de pwen.</td></tr>
+                <tr><td><code>pointInGeometry</code>, <code>featureBounds</code></td><td>Zouti jeyometri.</td></tr>
+                <tr><td><code>classify(values, options)</code>, <code>colorScale</code>, <code>SCALES</code>, <code>CATEGORY_COLORS</code></td><td>Klas ak palèt ki dèyè koulè ak lejann yo.</td></tr>
+                <tr><td><code>escapeHtml</code></td><td>Fè tèks an sekirite anndan HTML yon bwat enfòmasyon.</td></tr>
+                <tr><td><code>SearchControl</code>, <code>LegendControl</code></td><td>Bwat rechèch la ak lejann nan tankou kontwòl MapLibre.</td></tr>
+                <tr><td><code>THEMES</code>, <code>SHOW_PRESETS</code>, <code>POI_CATEGORIES</code>, <code>AREA_LEVELS</code>, <code>BOUNDARY_LEVELS</code>, <code>HAITI_BOUNDS</code></td><td>Konstant.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Fichye stil ki pare pou nenpòt aplikasyon MapLibre, san pakè a : <code>https://volcygithub.github.io/haiti-map/style.json</code> (gen <code>style-dark.json</code> ak <code>style-gray.json</code> tou).</p>
+        </section>
+
+        <section id="hosting">
+          <h2>Ebèjman ak san entènèt</h2>
+          <p>Kopi piblik la gratis. Si ou gen anpil trafik, yon rezo prive, oswa aplikasyon ki pa gen entènèt, mete fichye yo sou pwòp sèvè ou. Se fichye estatik : nenpòt sèvè web, depo fichye (S3, Cloudflare R2) oswa aparèy la li menm mache, depi li aksepte demann HTTP pa moso (<em>range requests</em>). Apre sa, di kat la kote yo ye :</p>
+          <pre class="code"><code class="language-js">createHaitiMap("map", { baseUrl: "https://kat.example.org/haiti" });</code></pre>
+          <p>Etap pa etap (an angle) : <a href="https://github.com/VolcyGithub/haiti-map/blob/main/docs/HOSTING.md">docs/HOSTING.md</a>.</p>
+        </section>
+
+        <section id="licenses">
+          <h2>Lisans</h2>
+          <p>Kòd : MIT. Done kat la : © kontribitè OpenStreetMap (ODbL). Zòn : geoBoundaries (ODbL ; komin yo soti nan FEWS NET, CC BY 4.0). Kòt : Natural Earth. Polis : Noto Sans (SIL Open Font License). Kat la montre kredi obligatwa yo pou kont li ; tanpri pa kache yo. Detay (an angle) : <a href="https://github.com/VolcyGithub/haiti-map/blob/main/DATA-LICENSES.md">DATA-LICENSES.md</a>.</p>
+          <p>Done egzanp yo (lopital, klinik, lekòl) se kote ki gen non nan OpenStreetMap ; anpil kote manke ladan l oswa pa gen non. Amelyore kat la pou tout moun lè w modifye <a href="https://www.openstreetmap.org/">OpenStreetMap</a>.</p>
+        </section>
+
+        <footer>
+          <p>haiti-map 0.1.0 · <a href="https://github.com/VolcyGithub/haiti-map">Kòd sous sou GitHub</a> · <a href="https://github.com/VolcyGithub/haiti-map/issues">Siyale yon pwoblèm</a></p>
+        </footer>
+      </main>
+    </div>
+
+    <script src="../docs.js"></script>
+  </body>
+</html>

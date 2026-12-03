@@ -30,7 +30,7 @@
       // One row per hospital, with its commune: rows are counted per commune
       const result = await haiti.colorAreasBy("commune", "data/hospitals.json", {
         key: "commune",
-        legend: { title: "Hospitals & clinics" },
+        legend: { title: "Hôpitaux et cliniques" },
       });
       console.log(result.matched, "communes colored", result.breaks);
 

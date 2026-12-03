@@ -1,0 +1,37 @@
+{
+  "_about": "Translations of the comments and messages inside the example code (docs/web/examples), used by scripts/build-docs.mjs for the French (fr) and Kreyòl (ht) pages. Every comment in an example needs an entry here, or the build stops.",
+  "fr": {
+    "One row per hospital, with its commune: rows are counted per commune": "Une ligne par hôpital, avec sa commune : les lignes sont comptées par commune",
+    "communes colored": "communes colorées",
+    "A plain JSON array from an API: [{ \"name\": \"...\", \"lat\": 18.5, \"lon\": -72.3, ... }, ...]": "Un simple tableau JSON venant d'une API : [{ \"name\": \"...\", \"lat\": 18.5, \"lon\": -72.3, ... }, ...]",
+    "A function (or Promise) works as input too: fetch, filter, then hand over the rows": "Une fonction (ou une Promise) marche aussi : récupérer, filtrer, puis rendre les lignes",
+    "text: distinct colors; numbers: a color scale": "texte : couleurs distinctes ; nombres : une échelle de couleurs",
+    "fit: true zooms to it": "fit: true zoome dessus",
+    "4,789 schools (OpenStreetMap). Zoom in past 13 to see each one.": "4 789 écoles (OpenStreetMap). Au-delà du zoom 13, on voit chacune.",
+    "name,lat,lon,commune — 73 hospitals & clinics in Sud-Est (OpenStreetMap)": "name,lat,lon,commune — 73 hôpitaux et cliniques du Sud-Est (OpenStreetMap)",
+    "click a point: its fields in a table": "clic sur un point : ses champs dans un tableau",
+    "zoom to the data": "zoomer sur les données",
+    "points;": "points ;",
+    "rows without coordinates": "lignes sans coordonnées",
+    "A 5 km circle (measured on the ground) around each hospital & clinic": "Un cercle de 5 km (mesuré au sol) autour de chaque hôpital et clinique",
+    "the box is optional": "la boîte est optionnelle",
+    "Offline search: accents, case and other spellings are ignored (\"okap\" = Cap-Haïtien)": "Recherche hors ligne : accents, majuscules et autres orthographes sont ignorés (\"okap\" = Cap-Haïtien)"
+  },
+  "ht": {
+    "One row per hospital, with its commune: rows are counted per commune": "Yon liy pou chak lopital, ak komin li : nou konte liy yo pa komin",
+    "communes colored": "komin ki gen koulè",
+    "A plain JSON array from an API: [{ \"name\": \"...\", \"lat\": 18.5, \"lon\": -72.3, ... }, ...]": "Yon senp tablo JSON ki soti nan yon API : [{ \"name\": \"...\", \"lat\": 18.5, \"lon\": -72.3, ... }, ...]",
+    "A function (or Promise) works as input too: fetch, filter, then hand over the rows": "Yon fonksyon (oswa yon Promise) mache tou : chèche done yo, filtre yo, epi bay liy yo",
+    "text: distinct colors; numbers: a color scale": "tèks : koulè diferan ; chif : yon echèl koulè",
+    "fit: true zooms to it": "fit: true zoume sou li",
+    "4,789 schools (OpenStreetMap). Zoom in past 13 to see each one.": "4 789 lekòl (OpenStreetMap). Apre zoom 13, ou wè chak grenn.",
+    "name,lat,lon,commune — 73 hospitals & clinics in Sud-Est (OpenStreetMap)": "name,lat,lon,commune — 73 lopital ak klinik nan Sid-Ès (OpenStreetMap)",
+    "click a point: its fields in a table": "klike sou yon pwen : enfòmasyon l yo nan yon tablo",
+    "zoom to the data": "zoume sou done yo",
+    "points;": "pwen ;",
+    "rows without coordinates": "liy ki pa gen kowòdone",
+    "A 5 km circle (measured on the ground) around each hospital & clinic": "Yon sèk 5 km (mezire atè a) toutotou chak lopital ak klinik",
+    "the box is optional": "bwat la pa obligatwa",
+    "Offline search: accents, case and other spellings are ignored (\"okap\" = Cap-Haïtien)": "Rechèch san entènèt : li pa okipe aksan, majiskil ak lòt fason pou ekri (\"okap\" = Cap-Haïtien)"
+  }
+}

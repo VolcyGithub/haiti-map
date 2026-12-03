@@ -39,30 +39,53 @@ function dedent(text) {
   return lines.map((line) => line.slice(indent)).join("\n");
 }
 
-function exampleCode(name) {
+const translations = JSON.parse(readFileSync(path.join(source, "code-i18n.json"), "utf8"));
+
+/** The code of examples/<name>.html, with comments and messages in the page's language. */
+function exampleCode(name, lang) {
   const file = path.join(source, "examples", `${name}.html`);
   if (!existsSync(file)) throw new Error(`docs: no example "${name}" (${file})`);
   const match = /<script type="module" data-example>([\s\S]*?)<\/script>/.exec(readFileSync(file, "utf8"));
   if (!match) throw new Error(`docs: examples/${name}.html has no <script type="module" data-example>`);
-  return dedent(match[1]);
+  let code = dedent(match[1]);
+  const table = translations[lang];
+  if (!table) return code;
+  for (const [, comment] of code.matchAll(/\/\/ (.*)/g)) {
+    if (!Object.hasOwn(table, comment.trim())) throw new Error(`docs: no ${lang} translation in code-i18n.json for the comment "${comment.trim()}" (examples/${name}.html)`);
+  }
+  for (const [english, translated] of Object.entries(table)) code = code.split(english).join(translated);
+  return code;
 }
 
 rmSync(target, { recursive: true, force: true });
-cpSync(source, target, { recursive: true });
+cpSync(source, target, { recursive: true, filter: (file) => !file.endsWith("code-i18n.json") });
 
-let page = readFileSync(path.join(source, "index.html"), "utf8");
-let examples = 0;
-page = page.replace(/<pre data-example="([\w-]+)"><\/pre>/g, (_, name) => {
-  examples++;
-  return `<pre class="code"><code class="language-js">${highlight(exampleCode(name))}</code></pre>`;
-});
-page = page.replace(/<code class="language-js">([\s\S]*?)<\/code>/g, (whole, inner) =>
-  inner.includes('<span class="t-') ? whole : `<code class="language-js">${highlight(unescapeHtml(inner))}</code>`,
-);
-// Every screenshot the page shows must exist.
-for (const [, src] of page.matchAll(/<img[^>]+src="([^"]+)"/g)) {
-  if (!/^https?:/.test(src) && !existsSync(path.join(target, src))) throw new Error(`docs: missing image ${src}; run npm run docs:screenshots`);
+// One page per language: docs/web/index.html (French), ht/index.html (Kreyòl), en/index.html (English).
+const pages = ["index.html", "ht/index.html", "en/index.html"].filter((page) => existsSync(path.join(source, page)));
+const report = {};
+for (const page of pages) {
+  let html = readFileSync(path.join(source, page), "utf8");
+  const lang = /<html lang="(\w+)"/.exec(html)?.[1] ?? "en";
+  let examples = 0;
+  html = html.replace(/<pre data-example="([\w-]+)"><\/pre>/g, (_, name) => {
+    examples++;
+    return `<pre class="code"><code class="language-js">${highlight(exampleCode(name, lang))}</code></pre>`;
+  });
+  html = html.replace(/<code class="language-js">([\s\S]*?)<\/code>/g, (whole, inner) =>
+    inner.includes('<span class="t-') ? whole : `<code class="language-js">${highlight(unescapeHtml(inner))}</code>`,
+  );
+  // Every screenshot and example the page links to must exist.
+  const folder = path.dirname(path.join(target, page));
+  for (const [, link] of html.matchAll(/(?:src|href)="((?:\.\.\/)?(?:img|examples)\/[^"#]+)"/g)) {
+    if (!existsSync(path.join(folder, link))) throw new Error(`docs: ${page} links to missing ${link}; run npm run docs:screenshots`);
+  }
+  // Every #anchor must exist on the page.
+  const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+  for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) {
+    if (!ids.has(anchor)) throw new Error(`docs: ${page} links to #${anchor}, which does not exist`);
+  }
+  writeFileSync(path.join(target, page), html);
+  report[page] = { lang, examples };
 }
-writeFileSync(path.join(target, "index.html"), page);
 const shots = existsSync(path.join(target, "img")) ? readdirSync(path.join(target, "img")).length : 0;
-console.log(JSON.stringify({ docs: target, examples, screenshots: shots }));
+console.log(JSON.stringify({ docs: target, pages: report, screenshots: shots }));
